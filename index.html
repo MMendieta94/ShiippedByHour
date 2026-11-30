@@ -126,7 +126,7 @@
   <section id="view-reportes" class="view admin">
     <div class="card">
     <h2>Publish to GitHub</h2>
-    <p class="hint">When a report is loaded here, the page saves a summary (shipped units by hour and the plan settings) to the repository <b id="repoLbl"></b>. The TV and any other computer read it automatically every 10 minutes.</p>
+    <p class="hint">When a report is loaded here, the page saves a summary (shipped units by hour and the plan settings) to the repository <b id="repoLbl"></b>. The TV and any other computer read it automatically every minute.</p>
     <div class="row">
       <input id="tok" class="tok" type="password" placeholder="GitHub token (stored on this computer only)" autocomplete="off">
       <button class="primary" id="btnSaveTok">Save token</button>
@@ -482,7 +482,7 @@ function render(){
   <div class="main">
     <div class="card" style="overflow:auto">
       <table>
-        <thead><tr><th>Hour</th><th>Ship Plan</th><th>Ship Actual</th><th>Cum. Balance</th><th>Ship Balance</th></tr></thead>
+        <thead><tr><th>Time</th><th>Ship Plan</th><th>Ship Actual</th><th>Balance</th><th>Ship Balance</th></tr></thead>
         <tbody>`;
   for(const r of b.rows){
     const cls = r.status === 'current' ? 'cur' : (r.status === 'pending' ? 'pend' : '');
@@ -626,22 +626,36 @@ async function publish(){
 }
 function schedulePublish(){ if(!token || !data) return; clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1500); }
 
+// Where to read the published data from, in order. On GitHub Pages the same site is tried first:
+// it has no request limit (the GitHub API allows only 60 reads/hour per network without a token).
+function pagesDataUrl(){
+  if(!/\.github\.io$/i.test(location.hostname)) return null;
+  const repoName = cfg.repo.split('/')[1] || '';
+  const base = repoName.toLowerCase() === location.hostname.toLowerCase() ? '/' : '/' + repoName + '/';
+  return location.origin + base + cfg.path.replace(/^\//,'');
+}
 async function readGitHub(force){
   let j = null, err = '';
-  try{
-    const h = {Accept:'application/vnd.github.raw+json'}; if(token) h.Authorization = 'Bearer ' + token;
-    const r = await fetch(apiUrl() + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {headers:h, cache:'no-store'});
-    if(r.ok) j = JSON.parse(await r.text()); else err = 'GitHub ' + r.status;
-  }catch(e){ err = e.message; }
-  if(!j){
+  const tryJson = async (url, opts) => {
     try{
-      const r = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${cfg.path}?t=${Date.now()}`, {cache:'no-store'});
-      if(r.ok) j = await r.json(); else err = err || ('raw ' + r.status);
-    }catch(e){ err = err || e.message; }
+      const r = await fetch(url, Object.assign({cache:'no-store'}, opts || {}));
+      if(!r.ok){ err = err || (r.status + ''); return null; }
+      const x = JSON.parse(await r.text());
+      return x && x.kind === 'ship-por-hora' ? x : null;
+    }catch(e){ err = err || e.message; return null; }
+  };
+  const pages = pagesDataUrl();
+  if(pages) j = await tryJson(pages + '?t=' + Date.now());
+  // If Pages has no data or it is older than the last one seen, also ask the API (Pages takes ~1 min to update)
+  if(!j || (data && data.fromGitHub && (j.publishedAt||0) <= (data.publishedAt||0) && !pages)){
+    const h = {Accept:'application/vnd.github.raw+json'}; if(token) h.Authorization = 'Bearer ' + token;
+    const a = await tryJson(apiUrl() + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {headers:h});
+    if(a && (!j || (a.publishedAt||0) > (j.publishedAt||0))) j = a;
   }
+  if(!j) j = await tryJson(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${cfg.path}?t=${Date.now()}`);
   ghInfo.checked = Date.now();
   if(j && j.v !== 2){ setGh('Data on GitHub is from an older version · upload the report again', true); return false; }
-  if(!j || j.kind !== 'ship-por-hora'){ setGh('Could not read from GitHub' + (err ? ' · ' + err : ''), true); return false; }
+  if(!j){ setGh('Could not read from GitHub' + (err ? ' · ' + err : ''), true); return false; }
   ghInfo.published = j.publishedAt;
   const newer = !data || !data.loadedAt || (j.loadedAt || 0) > (data.loadedAt || 0) ||
                 (data.fromGitHub && (j.publishedAt||0) > (data.publishedAt||0));
@@ -717,7 +731,7 @@ function saveSettings(){ lsSet(LS.settings, settings); render(); schedulePublish
   render();
   // La pantalla (o una PC sin datos) lee de GitHub al abrir y cada 10 minutos
   if(document.body.classList.contains('tv') || !data || !token) readGitHub(false);
-  setInterval(() => { if(document.body.classList.contains('tv') || !token) readGitHub(false); }, 10*60*1000);
+  setInterval(() => { if(document.body.classList.contains('tv') || !token) readGitHub(false); }, 60*1000);   // TV checks for new data every minute
   setInterval(render, 60*1000);   // reloj y minutos de la hora en curso
 })();
 </script>
