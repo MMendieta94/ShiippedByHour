@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ship Plan vs Actual por Hora · TIJ2</title>
+<title>Ship Plan vs Actual by Hour · TIJ2</title>
 <style>
   :root{
     --bg:#f3f5f9; --card:#ffffff; --ink:#1b2333; --muted:#5d6779; --line:#dde2ea;
@@ -107,56 +107,56 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Ship Plan vs Ship Actual · por hora</h1>
+      <h1>Ship Plan vs Ship Actual · by hour</h1>
       <div class="sub" id="subtitle">TIJ2 · OrderDetailsReport</div>
     </div>
     <div class="spacer"></div>
     <div class="sub" id="dataStamp"></div>
     <div class="clock" id="clock"></div>
-    <button id="btnTv" class="admin">Modo pantalla</button>
-    <button id="btnExitTv" class="tvonly" style="opacity:.35">Salir</button>
+    <button id="btnTv" class="admin">Full screen</button>
+    <button id="btnExitTv" class="tvonly" style="opacity:.35">Exit</button>
   </header>
 
   <nav class="tabs admin">
     <button data-view="tv" class="tab">TV</button>
-    <button data-view="reportes" class="tab">Reportes</button>
+    <button data-view="reportes" class="tab">Reports</button>
   </nav>
 
   <!-- ====== VISTA REPORTES ====== -->
   <section id="view-reportes" class="view admin">
     <div class="card">
-    <h2>Publicar en GitHub</h2>
-    <p class="hint">Al cargar el reporte aquí, la página guarda un resumen (unidades enviadas por hora y la configuración del plan) en el repositorio <b id="repoLbl"></b>. La pantalla y cualquier otra computadora lo leen solas cada 10 minutos.</p>
+    <h2>Publish to GitHub</h2>
+    <p class="hint">When a report is loaded here, the page saves a summary (shipped units by hour and the plan settings) to the repository <b id="repoLbl"></b>. The TV and any other computer read it automatically every 10 minutes.</p>
     <div class="row">
-      <input id="tok" class="tok" type="password" placeholder="Token de GitHub (solo en esta computadora)" autocomplete="off">
-      <button class="primary" id="btnSaveTok">Guardar token</button>
-      <button id="btnDelTok">Quitar token</button>
-      <button id="btnPub">Publicar ahora</button>
-      <button id="btnRead">Leer de GitHub</button>
+      <input id="tok" class="tok" type="password" placeholder="GitHub token (stored on this computer only)" autocomplete="off">
+      <button class="primary" id="btnSaveTok">Save token</button>
+      <button id="btnDelTok">Remove token</button>
+      <button id="btnPub">Publish now</button>
+      <button id="btnRead">Read from GitHub</button>
     </div>
     <div class="foot" id="tokState"></div>
     <div class="foot" id="ghState"></div>
     <details>
-      <summary>Repositorio y archivo</summary>
+      <summary>Repository and file</summary>
       <div class="row settings" style="margin-top:8px">
-        <label>Repositorio (usuario/repo)<input id="cfgRepo" type="text" style="width:220px"></label>
-        <label>Rama<input id="cfgBranch" type="text"></label>
-        <label>Archivo de datos<input id="cfgPath" type="text" style="width:240px"></label>
-        <button id="btnCfgSave" style="align-self:flex-end">Guardar</button>
+        <label>Repository (user/repo)<input id="cfgRepo" type="text" style="width:220px"></label>
+        <label>Branch<input id="cfgBranch" type="text"></label>
+        <label>Data file<input id="cfgPath" type="text" style="width:240px"></label>
+        <button id="btnCfgSave" style="align-self:flex-end">Save</button>
       </div>
     </details>
   </div>
 
     <div class="card">
       <h2>OrderDetailsReport</h2>
-      <p class="hint">Unidades = columna <b>Quantity</b> (J) · hora = columna <b>Shipped</b> (P). El nombre del archivo debe comenzar con <b>OrderDetailsReport</b>.</p>
-      <div class="drop" id="drop"><b>Arrastra o haz clic para cargar</b>.xlsx · archivos grandes se leen por partes</div>
+      <p class="hint">Units = <b>Quantity</b> column (J) · hour = <b>Shipped</b> column (P) · only Warehouse (A) = <b>TIJ2</b>. The file name must start with <b>OrderDetailsReport</b>.</p>
+      <div class="drop" id="drop"><b>Drag or click to upload</b>.xlsx · large files are read in parts</div>
       <input type="file" id="file" accept=".xlsx" hidden>
       <div class="progress" id="prog"><div></div></div>
       <div class="foot" id="fileState"></div>
       <div class="row" style="margin-top:12px">
-        <span class="foot" style="margin:0">Los datos procesados se guardan en este navegador: para actualizar solo vuelve a cargar el archivo.</span>
-        <button id="btnClear">Borrar datos guardados</button>
+        <span class="foot" style="margin:0">Processed data is saved in this browser: to update, just upload the file again.</span>
+        <button id="btnClear">Clear saved data</button>
       </div>
     </div>
   </section>
@@ -166,11 +166,11 @@
     <div class="card settings admin" id="planCard">
       <div class="row">
         <h2>Plan</h2>
-        <label>Plan por hora<input id="sPlan" type="number" min="0" step="1"></label>
-        <label>Hora de inicio<select id="sStart"></select></label>
-        <label>Horas del turno<input id="sHours" type="number" min="1" max="24" step="1"></label>
-        <label>Day<select id="sDate" title="Días que vienen en la columna Shipped del reporte"></select></label>
-        <button id="btnResetPlan" title="El plan de cada hora se puede cambiar directo en la tabla">Quitar cambios por hora</button>
+        <label>Plan per hour<input id="sPlan" type="number" min="0" step="1"></label>
+        <label>Start hour<select id="sStart"></select></label>
+        <label>Shift hours<input id="sHours" type="number" min="1" max="24" step="1"></label>
+        <label>Day<select id="sDate" title="Days found in the report's Shipped column"></select></label>
+        <button id="btnResetPlan" title="The plan for each hour can be edited directly in the table">Reset hourly changes</button>
       </div>
     </div>
     <div id="board"></div>
@@ -180,11 +180,12 @@
 
 <script>
 /*PARSER_START*/
+const WAREHOUSE = 'TIJ2';   // only rows with this value in the Warehouse column (A) are counted
 // ---------- Lector de .xlsx por partes (sin librerías) ----------
 function findEOCD(dv){
   const min = Math.max(0, dv.byteLength - 65557);
   for(let i = dv.byteLength - 22; i >= min; i--){ if(dv.getUint32(i,true) === 0x06054b50) return i; }
-  throw new Error('El archivo no parece un .xlsx válido.');
+  throw new Error('The file does not look like a valid .xlsx.');
 }
 function zipEntries(buf){
   const dv = new DataView(buf), e = findEOCD(dv);
@@ -207,7 +208,7 @@ function entryStream(buf, ent){
   const s = new Blob([new Uint8Array(buf, start, ent.csize)]).stream();
   if(ent.method === 0) return s;
   if(ent.method === 8) return s.pipeThrough(new DecompressionStream('deflate-raw'));
-  throw new Error('Compresión no soportada en el .xlsx');
+  throw new Error('Unsupported compression in the .xlsx');
 }
 async function entryText(buf, ent){ return await new Response(entryStream(buf, ent)).text(); }
 function xmlUnescape(s){
@@ -258,15 +259,15 @@ const dkey = p => `${p.y}-${pad2(p.mo)}-${pad2(p.d)}`;
 async function parseOrderDetails(buf, onProgress){
   const ents = zipEntries(buf);
   const sheetPath = await findFirstSheet(buf, ents);
-  if(!sheetPath) throw new Error('No encontré la hoja dentro del archivo.');
+  if(!sheetPath) throw new Error('Could not find the worksheet in the file.');
   let sst = null;
   if(ents['xl/sharedStrings.xml']){
     const x = await entryText(buf, ents['xl/sharedStrings.xml']);
     sst = []; let m; const re=/<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g;
     while((m=re.exec(x))) sst.push(textOf(m[1]));
   }
-  let colQ = 9, colS = 15, headerFound = false, rowNum = 0;     // J y P por defecto
-  const agg = {}; let lines = 0, shippedLines = 0, units = 0, noShip = 0;
+  let colQ = 9, colS = 15, colW = 0, headerFound = false, rowNum = 0;     // J, P y A por defecto
+  const agg = {}; let lines = 0, shippedLines = 0, units = 0, noShip = 0, otherWh = 0;
   const rowRe = /<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
   const cellRe = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
   const vRe = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/;
@@ -287,7 +288,7 @@ async function parseOrderDetails(buf, onProgress){
     while((rm = rowRe.exec(text))){
       rowNum++;
       const body = rm[1]; if(!body) continue;
-      let cm, idx = -1, q = null, sh = null; cellRe.lastIndex = 0;
+      let cm, idx = -1, q = null, sh = null, wh = null; cellRe.lastIndex = 0;
       const check = !headerFound && rowNum <= 25;
       while((cm = cellRe.exec(body))){
         const at = cm[1]; const r = /\br="([A-Z]+)\d+"/.exec(at);
@@ -298,15 +299,18 @@ async function parseOrderDetails(buf, onProgress){
             const k = v.trim().toLowerCase();
             if(k === 'quantity'){ colQ = idx; headerFound = true; }
             else if(k === 'shipped'){ colS = idx; headerFound = true; }
+            else if(k === 'warehouse'){ colW = idx; }
           }
           continue;
         }
         if(idx === colQ) q = cellValue(at, cm[2]);
         else if(idx === colS) sh = cellValue(at, cm[2]);
+        else if(idx === colW) wh = cellValue(at, cm[2]);
       }
       if(check) continue;
       let qn = typeof q === 'number' ? q : parseFloat(String(q ?? '').replace(/,/g,''));
       if(!isFinite(qn)) continue;
+      if(String(wh ?? '').trim().toUpperCase() !== WAREHOUSE){ otherWh++; continue; }
       lines++;
       const p = toParts(sh);
       if(!p){ noShip++; continue; }
@@ -332,7 +336,7 @@ async function parseOrderDetails(buf, onProgress){
   carry += dec.decode();
   processRows(carry);
   if(onProgress) onProgress(1);
-  return {agg, lines, shippedLines, noShip, units, headerFound};
+  return {agg, lines, shippedLines, noShip, units, headerFound, otherWh};
 }
 function lastRowEnd(s){
   const a = s.lastIndexOf('</row>'); const b = s.search(/<\/\w+:row>(?![\s\S]*<\/\w+:row>)/);
@@ -382,10 +386,12 @@ function computeBoard(data, st, now){
   if(data.reportTime && data.reportTime < wStart) R = Math.min(now.getTime(), Math.max(lastShip, data.reportTime));
   let planShift=0, actualShift=0, planToDate=0, actualToDate=0, cumP=0, cumA=0, cumB=0;
   for(const r of rows){
-    planShift += r.plan; actualShift += r.actual;
+    planShift += r.plan;
     if(r.t1 <= R){ r.status='closed'; r.frac=1; }
     else if(r.t0 <= R){ r.status='current'; r.frac=(R - r.t0)/3600e3; }
     else { r.status='pending'; r.frac=0; }
+    if(r.status === 'pending') r.actual = 0;   // hours not reached yet: show nothing
+    actualShift += r.actual;
     if(r.status !== 'pending'){
       r.planDue = r.plan * r.frac; r.balance = r.actual - r.planDue;
       planToDate += r.planDue; actualToDate += r.actual; cumB += r.balance;
@@ -424,7 +430,8 @@ if(params.get('repo')) cfg.repo = params.get('repo');
 if(params.get('path')) cfg.path = params.get('path');
 if(params.get('branch')) cfg.branch = params.get('branch');
 let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(LS.settings, {}));
-let data = lsGet(LS.data, null);       // {agg, fileName, reportTime, loadedAt, stats}
+let data = lsGet(LS.data, null);       // {v, agg, fileName, reportTime, loadedAt, stats}
+if(data && data.v !== 2) data = null; // older format (no warehouse filter): reload the report
 let token = (()=>{ try{ return localStorage.getItem(LS.token) || ''; }catch(e){ return ''; } })();
 let ghInfo = {checked:null, published:null, msg:'', err:false};
 
@@ -432,8 +439,8 @@ let ghInfo = {checked:null, published:null, msg:'', err:false};
 const nf = new Intl.NumberFormat('en-US', {maximumFractionDigits:0});
 const fmt = n => n == null || !isFinite(n) ? '—' : nf.format(Math.round(n));
 const fmtBal = n => { if(n == null || !isFinite(n)) return ''; const r = Math.round(n); return r < 0 ? `(${nf.format(-r)})` : nf.format(r); };
-const fmtTime = t => { const d = new Date(t); return d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
-const fmtDT = t => { const d = new Date(t); return d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'}) + ', ' + fmtTime(t); };
+const fmtTime = t => { const d = new Date(t); return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); };
+const fmtDT = t => { const d = new Date(t); return d.toLocaleDateString('en-US',{day:'2-digit',month:'2-digit'}) + ', ' + fmtTime(t); };
 const hourLbl = h => `${pad2(h)}:00`;
 const dayLbl = k => k.split('-').reverse().join('-');   // 2026-11-30 → 30-11-2026
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -441,18 +448,18 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 // ---------- Render ----------
 function render(){
   const now = new Date();
-  document.getElementById('clock').textContent = now.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
   const board = document.getElementById('board');
   fillDateSelect();
   if(!data || !data.agg){
-    board.innerHTML = `<div class="card empty">${document.body.classList.contains('tv') ? 'Esperando datos publicados en GitHub…' : 'Carga un OrderDetailsReport en la vista <b>Reportes</b> para ver el tablero.'}</div>`;
+    board.innerHTML = `<div class="card empty">${document.body.classList.contains('tv') ? 'Waiting for data published on GitHub…' : 'Upload an OrderDetailsReport in the <b>Reports</b> view to see the dashboard.'}</div>`;
     document.getElementById('dataStamp').textContent = '';
     return;
   }
   const b = computeBoard(data, settings, now);
-  const dLbl = localDate(b.shiftDate, 12).toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long'});
+  const dLbl = localDate(b.shiftDate, 12).toLocaleDateString('en-US',{weekday:'long', day:'numeric', month:'long'});
   document.getElementById('subtitle').textContent = `TIJ2 · Day ${dayLbl(b.shiftDate)} · ${dLbl} · ${hourLbl(settings.startHour)}–${hourLbl((+settings.startHour + +settings.hours)%24)}`;
-  document.getElementById('dataStamp').textContent = `Datos al ${fmtDT(b.R)}`;
+  document.getElementById('dataStamp').textContent = `Data as of ${fmtDT(b.R)}`;
 
   const balCls = b.balance < 0 ? 'neg' : 'pos';
   const pctCls = b.pct == null ? '' : (b.pct >= 1 ? 'pos' : 'neg');
@@ -460,40 +467,40 @@ function render(){
   const markPct = Math.min(100, b.planToDate / b.planShift * 100);
   let html = `
   <div class="kpis">
-    <div class="kpi"><div class="l">Plan del turno</div><div class="v">${fmt(b.planShift)}</div><div class="s">${settings.hours} h × ${fmt(settings.planPerHour)}</div></div>
-    <div class="kpi"><div class="l">Ship Actual</div><div class="v">${fmt(b.actualShift)}</div><div class="s">${fmt(b.actualShift/b.planShift*100)}% del plan del turno</div></div>
-    <div class="kpi"><div class="l">Plan a la hora</div><div class="v">${fmt(b.planToDate)}</div><div class="s">al ${fmtTime(b.R)}</div></div>
-    <div class="kpi"><div class="l">Balance</div><div class="v ${balCls}">${b.balance<0?'▼ ':'▲ '}${fmtBal(b.balance)}</div><div class="s">${b.balance<0?'Debajo del plan':'Arriba del plan'}</div></div>
-    <div class="kpi"><div class="l">Cumplimiento</div><div class="v ${pctCls}">${b.pct==null?'—':fmt(b.pct*100)+'%'}</div><div class="s">real vs plan a la hora</div></div>
-    <div class="kpi"><div class="l">Ritmo requerido</div><div class="v">${b.needRate==null?(b.remaining<=0?'✓':'—'):fmt(b.needRate)}</div><div class="s">${b.remaining<=0?'Meta del turno cumplida':`u/h para cerrar · faltan ${fmt(b.remaining)}`}</div></div>
+    <div class="kpi"><div class="l">Shift plan</div><div class="v">${fmt(b.planShift)}</div><div class="s">${settings.hours} h × ${fmt(settings.planPerHour)}</div></div>
+    <div class="kpi"><div class="l">Ship Actual</div><div class="v">${fmt(b.actualShift)}</div><div class="s">${fmt(b.actualShift/b.planShift*100)}% of shift plan</div></div>
+    <div class="kpi"><div class="l">Plan to date</div><div class="v">${fmt(b.planToDate)}</div><div class="s">as of ${fmtTime(b.R)}</div></div>
+    <div class="kpi"><div class="l">Balance</div><div class="v ${balCls}">${b.balance<0?'▼ ':'▲ '}${fmtBal(b.balance)}</div><div class="s">${b.balance<0?'Below plan':'Above plan'}</div></div>
+    <div class="kpi"><div class="l">Attainment</div><div class="v ${pctCls}">${b.pct==null?'—':fmt(b.pct*100)+'%'}</div><div class="s">actual vs plan to date</div></div>
+    <div class="kpi"><div class="l">Required rate</div><div class="v">${b.needRate==null?(b.remaining<=0?'✓':'—'):fmt(b.needRate)}</div><div class="s">${b.remaining<=0?'Shift goal met':`u/h to finish · ${fmt(b.remaining)} remaining`}</div></div>
   </div>
   <div class="card">
-    <div class="meterlbl"><span>Avance del turno: <b>${fmt(b.actualShift)}</b> de ${fmt(b.planShift)}</span><span>Proyección al cierre: <b>${b.projection==null?'—':fmt(b.projection)}</b></span></div>
-    <div class="meter" title="Línea = plan a la hora"><div class="fill" style="width:${fillPct}%"></div><div class="mark" style="left:calc(${markPct}% - 1px)"></div></div>
-    <div class="meterlbl"><span>0</span><span>Línea vertical = plan a la hora (${fmt(b.planToDate)})</span><span>${fmt(b.planShift)}</span></div>
+    <div class="meterlbl"><span>Shift progress: <b>${fmt(b.actualShift)}</b> of ${fmt(b.planShift)}</span><span>Projected at close: <b>${b.projection==null?'—':fmt(b.projection)}</b></span></div>
+    <div class="meter" title="Line = plan to date"><div class="fill" style="width:${fillPct}%"></div><div class="mark" style="left:calc(${markPct}% - 1px)"></div></div>
+    <div class="meterlbl"><span>0</span><span>Vertical line = plan to date (${fmt(b.planToDate)})</span><span>${fmt(b.planShift)}</span></div>
   </div>
   <div class="main">
     <div class="card" style="overflow:auto">
       <table>
-        <thead><tr><th>Hora</th><th>Ship Plan</th><th>Ship Actual</th><th>Balance acum.</th><th>Ship Balance</th></tr></thead>
+        <thead><tr><th>Hour</th><th>Ship Plan</th><th>Ship Actual</th><th>Cum. Balance</th><th>Ship Balance</th></tr></thead>
         <tbody>`;
   for(const r of b.rows){
     const cls = r.status === 'current' ? 'cur' : (r.status === 'pending' ? 'pend' : '');
     const bal = r.status === 'pending' ? '' : `<span class="${r.balance<0?'neg':'pos'}"><span class="ic">${r.balance<0?'▼':'▲'}</span>${fmtBal(r.balance)}</span>`;
     const cbal = r.status === 'pending' ? '' : `<span class="${r.cumBalance<0?'neg':'pos'}">${fmtBal(r.cumBalance)}</span>`;
-    const tag = r.status === 'current' ? `<span class="tag">en curso · ${Math.round(r.frac*60)} min</span>` : '';
+    const tag = r.status === 'current' ? `<span class="tag">in progress · ${Math.round(r.frac*60)} min</span>` : '';
     const planCell = document.body.classList.contains('tv')
       ? fmt(r.plan)
-      : `<input class="plan" type="number" data-h="${r.hod}" value="${r.plan}" title="Plan de esta hora">`;
+      : `<input class="plan" type="number" data-h="${r.hod}" value="${r.plan}" title="Plan for this hour">`;
     html += `<tr class="${cls}"><td>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}${tag}</td><td>${planCell}</td>
-      <td>${r.status==='pending' && !r.actual ? '' : fmt(r.actual)}</td><td>${cbal}</td><td>${bal}</td></tr>`;
+      <td>${r.status==='pending' ? '' : fmt(r.actual)}</td><td>${cbal}</td><td>${bal}</td></tr>`;
   }
   html += `<tr class="tot"><td>Total</td><td>${fmt(b.planShift)}</td><td>${fmt(b.actualShift)}</td><td></td><td><span class="${balCls}">${fmtBal(b.balance)}</span></td></tr>
         </tbody></table>
-      <div class="foot">${data.fileName ? 'Archivo: <b>'+esc(data.fileName)+'</b> · ' : ''}cargado ${data.loadedAt ? fmtDT(data.loadedAt) : ''}. Balance de la hora en curso contra el plan proporcional a los minutos transcurridos.</div>
+      <div class="foot">${data.fileName ? 'File: <b>'+esc(data.fileName)+'</b> · ' : ''}loaded ${data.loadedAt ? fmtDT(data.loadedAt) : ''} · Warehouse TIJ2 only. The in-progress hour is compared against the plan prorated by elapsed minutes.</div>
     </div>
     <div class="card">
-      <h2>Unidades enviadas por hora</h2>
+      <h2>Units shipped by hour</h2>
       <div class="legend"><span><i style="background:var(--bar)"></i>Ship Actual</span><span><i class="line"></i>Ship Plan</span></div>
       ${chartSVG(b)}
     </div>
@@ -515,7 +522,7 @@ function chartSVG(b){
   const step = niceStep(maxV / 5); const top = Math.ceil(maxV / step) * step;
   const y = v => mt + ih - v / top * ih;
   const bw = iw / b.rows.length; const barW = Math.max(6, bw - 8);
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Unidades enviadas por hora contra plan">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Units shipped by hour vs plan">`;
   for(let v = 0; v <= top + 1e-9; v += step){
     s += `<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
     s += `<text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v>=1000? nf.format(v/1000)+'k' : v}</text>`;
@@ -529,8 +536,8 @@ function chartSVG(b){
     }
     s += `<line x1="${ml+i*bw+2}" x2="${ml+(i+1)*bw-2}" y1="${y(r.plan)}" y2="${y(r.plan)}" stroke="var(--plan)" stroke-width="2" stroke-dasharray="5 4"/>`;
     s += `<text x="${ml+i*bw+bw/2}" y="${H-12}" text-anchor="middle">${pad2(r.hod)}</text>`;
-    const st = r.status==='pending' ? 'Pendiente' : (r.status==='current' ? `En curso (${Math.round(r.frac*60)} min)` : 'Cerrada');
-    const tip = `<b>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}</b> · ${st}<br>Ship Actual: ${fmt(r.actual)}<br>Ship Plan: ${fmt(r.plan)}${r.status!=='pending'?'<br>Balance: '+fmtBal(r.balance):''}`;
+    const st = r.status==='pending' ? 'Not reached yet' : (r.status==='current' ? `In progress (${Math.round(r.frac*60)} min)` : 'Closed');
+    const tip = `<b>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}</b> · ${st}${r.status!=='pending'?'<br>Ship Actual: '+fmt(r.actual):''}<br>Ship Plan: ${fmt(r.plan)}${r.status!=='pending'?'<br>Balance: '+fmtBal(r.balance):''}`;
     s += `<rect class="hit" x="${ml+i*bw}" y="${mt}" width="${bw}" height="${ih}" fill="transparent" data-tip="${esc(tip)}"/>`;
   });
   s += `<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
@@ -553,7 +560,7 @@ function fillDateSelect(){
   const want = ['auto', ...list];
   const cur = [...sel.options].map(o => o.value).join(',');
   if(cur !== want.join(',')){
-    sel.innerHTML = `<option value="auto">Más reciente</option>` + list.map(d => `<option value="${d}">${dayLbl(d)}</option>`).join('');
+    sel.innerHTML = `<option value="auto">Most recent</option>` + list.map(d => `<option value="${d}">${dayLbl(d)}</option>`).join('');
   }
   sel.value = want.includes(settings.date) ? settings.date : 'auto';
 }
@@ -567,19 +574,19 @@ function syncSettingsUI(){
 // ---------- Carga de archivo ----------
 async function handleFile(f){
   const st = document.getElementById('fileState'), prog = document.getElementById('prog'), bar = prog.firstElementChild;
-  if(!/^OrderDetailsReport/i.test(f.name)){ st.innerHTML = `<span class="err">El archivo debe comenzar con "OrderDetailsReport". Recibí: ${esc(f.name)}</span>`; return; }
-  if(typeof DecompressionStream === 'undefined'){ st.innerHTML = '<span class="err">Este navegador no puede leer el archivo. Usa Chrome o Edge actualizados.</span>'; return; }
-  st.textContent = 'Leyendo ' + f.name + '…'; prog.style.display = 'block'; bar.style.width = '0%';
+  if(!/^OrderDetailsReport/i.test(f.name)){ st.innerHTML = `<span class="err">The file name must start with "OrderDetailsReport". Received: ${esc(f.name)}</span>`; return; }
+  if(typeof DecompressionStream === 'undefined'){ st.innerHTML = '<span class="err">This browser cannot read the file. Use an up-to-date Chrome or Edge.</span>'; return; }
+  st.textContent = 'Reading ' + f.name + '…'; prog.style.display = 'block'; bar.style.width = '0%';
   const t0 = performance.now();
   try{
     const buf = await f.arrayBuffer();
     const res = await parseOrderDetails(buf, p => bar.style.width = (p*100).toFixed(0) + '%');
-    if(!res.shippedLines) throw new Error('No encontré líneas con fecha en "Shipped".');
-    data = {agg: res.agg, fileName: f.name, reportTime: f.lastModified || null, loadedAt: Date.now(),
+    if(!res.shippedLines) throw new Error('No TIJ2 lines with a "Shipped" date were found.');
+    data = {v: 2, agg: res.agg, fileName: f.name, reportTime: f.lastModified || null, loadedAt: Date.now(),
             stats: {lines: res.lines, shipped: res.shippedLines, units: res.units, headerFound: res.headerFound}};
     lsSet(LS.data, data);
-    st.innerHTML = `<span class="ok">✓ ${esc(f.name)}</span> · ${fmt(res.shippedLines)} líneas enviadas · ${fmt(res.units)} unidades en todo el reporte · ${((performance.now()-t0)/1000).toFixed(1)} s` +
-      (res.headerFound ? '' : ' · <span class="err">no encontré encabezados, usé columnas J y P</span>');
+    st.innerHTML = `<span class="ok">✓ ${esc(f.name)}</span> · ${fmt(res.shippedLines)} TIJ2 shipped lines · ${fmt(res.units)} units in the report · ${fmt(res.otherWh)} lines from other warehouses ignored · ${((performance.now()-t0)/1000).toFixed(1)} s` +
+      (res.headerFound ? '' : ' · <span class="err">headers not found, used columns A, J and P</span>');
     render();
     if(token) publish();
     setTimeout(() => showView('tv'), 900);
@@ -592,29 +599,29 @@ async function handleFile(f){
 function b64utf8(str){ const bytes = new TextEncoder().encode(str); let bin = ''; for(let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(bin); }
 const apiUrl = () => `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
 function payload(){
-  return {kind:'ship-por-hora', v:1, publishedAt: Date.now(), fileName: data.fileName, reportTime: data.reportTime, loadedAt: data.loadedAt,
+  return {kind:'ship-por-hora', v:2, publishedAt: Date.now(), fileName: data.fileName, reportTime: data.reportTime, loadedAt: data.loadedAt,
           settings: {planPerHour: settings.planPerHour, startHour: settings.startHour, hours: settings.hours, date: settings.date, overrides: settings.overrides||{}},
           agg: data.agg};
 }
 let publishing = false, pubTimer = null;
 async function publish(){
-  if(!token){ setGh('Guarda un token para publicar.', true); return; }
-  if(!data){ setGh('No hay datos para publicar.', true); return; }
-  if(publishing) return; publishing = true; setGh('Publicando…');
+  if(!token){ setGh('Save a token to publish.', true); return; }
+  if(!data){ setGh('No data to publish.', true); return; }
+  if(publishing) return; publishing = true; setGh('Publishing…');
   try{
     const h = {Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'};
     for(let attempt=0; attempt<2; attempt++){
       let sha;
       const g = await fetch(apiUrl() + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {headers:h, cache:'no-store'});
-      if(g.ok) sha = (await g.json()).sha; else if(g.status !== 404) throw new Error('GitHub ' + g.status + ' al leer');
-      const body = JSON.stringify({message:'Ship por hora · ' + (data.fileName||'') , content: b64utf8(JSON.stringify(payload())), branch: cfg.branch, sha});
+      if(g.ok) sha = (await g.json()).sha; else if(g.status !== 404) throw new Error('GitHub ' + g.status + ' while reading');
+      const body = JSON.stringify({message:'Ship by hour · ' + (data.fileName||'') , content: b64utf8(JSON.stringify(payload())), branch: cfg.branch, sha});
       const p = await fetch(apiUrl(), {method:'PUT', headers:Object.assign({'Content-Type':'application/json'}, h), body});
-      if(p.ok){ ghInfo.published = Date.now(); setGh('datos publicados'); return; }
+      if(p.ok){ ghInfo.published = Date.now(); setGh('data published'); return; }
       if((p.status === 409 || p.status === 422) && attempt === 0) continue;
       const j = await p.json().catch(()=>({}));
       throw new Error('GitHub ' + p.status + (j.message ? ': ' + j.message : ''));
     }
-  }catch(e){ setGh('No se pudo publicar · ' + e.message, true); }
+  }catch(e){ setGh('Could not publish · ' + e.message, true); }
   finally{ publishing = false; }
 }
 function schedulePublish(){ if(!token || !data) return; clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1500); }
@@ -633,29 +640,30 @@ async function readGitHub(force){
     }catch(e){ err = err || e.message; }
   }
   ghInfo.checked = Date.now();
-  if(!j || j.kind !== 'ship-por-hora'){ setGh('No se pudo leer de GitHub' + (err ? ' · ' + err : ''), true); return false; }
+  if(j && j.v !== 2){ setGh('Data on GitHub is from an older version · upload the report again', true); return false; }
+  if(!j || j.kind !== 'ship-por-hora'){ setGh('Could not read from GitHub' + (err ? ' · ' + err : ''), true); return false; }
   ghInfo.published = j.publishedAt;
   const newer = !data || !data.loadedAt || (j.loadedAt || 0) > (data.loadedAt || 0) ||
                 (data.fromGitHub && (j.publishedAt||0) > (data.publishedAt||0));
   if(force || newer){
-    data = {agg: j.agg, fileName: j.fileName, reportTime: j.reportTime, loadedAt: j.loadedAt, publishedAt: j.publishedAt, fromGitHub: true};
+    data = {v: 2, agg: j.agg, fileName: j.fileName, reportTime: j.reportTime, loadedAt: j.loadedAt, publishedAt: j.publishedAt, fromGitHub: true};
     settings = Object.assign({}, DEFAULT_SETTINGS, j.settings || {});
     lsSet(LS.data, data); lsSet(LS.settings, settings); syncSettingsUI();
-    setGh('datos actualizados');
-  }else setGh('sin cambios');
+    setGh('data updated');
+  }else setGh('no changes');
   render(); return true;
 }
 function setGh(msg, err){
   ghInfo.msg = msg; ghInfo.err = !!err;
   const parts = [];
-  if(ghInfo.checked) parts.push('GitHub revisado ' + fmtDT(ghInfo.checked));
-  if(ghInfo.published) parts.push('publicado ' + fmtDT(ghInfo.published));
+  if(ghInfo.checked) parts.push('GitHub checked ' + fmtDT(ghInfo.checked));
+  if(ghInfo.published) parts.push('published ' + fmtDT(ghInfo.published));
   parts.push(msg);
   const el = document.getElementById('ghState');
   el.innerHTML = `<span class="${err?'err':'ok'}">${esc(parts.join(' · '))}</span>`;
 }
 function syncTokenUI(){
-  document.getElementById('tokState').innerHTML = token ? '<span class="ok">✓ Token guardado en esta computadora: al cargar reportes o cambiar el plan se publican solos.</span>' : 'Sin token: esta computadora solo lee de GitHub.';
+  document.getElementById('tokState').innerHTML = token ? '<span class="ok">✓ Token saved on this computer: uploaded reports and plan changes are published automatically.</span>' : 'No token: this computer only reads from GitHub.';
   document.getElementById('repoLbl').textContent = `${cfg.repo} (${cfg.path})`;
   document.getElementById('cfgRepo').value = cfg.repo; document.getElementById('cfgBranch').value = cfg.branch; document.getElementById('cfgPath').value = cfg.path;
 }
@@ -682,7 +690,7 @@ function saveSettings(){ lsSet(LS.settings, settings); render(); schedulePublish
   document.getElementById('sHours').addEventListener('change', e => { settings.hours = Math.min(24, Math.max(1, Math.round(+e.target.value || 12))); e.target.value = settings.hours; saveSettings(); });
   document.getElementById('sDate').addEventListener('change', e => { settings.date = e.target.value; saveSettings(); });
   document.getElementById('btnResetPlan').onclick = () => { settings.overrides = {}; saveSettings(); };
-  document.getElementById('btnClear').onclick = () => { if(confirm('¿Borrar los datos guardados en este navegador?')){ lsDel(LS.data); data = null; render(); } };
+  document.getElementById('btnClear').onclick = () => { if(confirm('Clear the data saved in this browser?')){ lsDel(LS.data); data = null; render(); } };
 
   const drop = document.getElementById('drop'), file = document.getElementById('file');
   drop.onclick = () => file.click();
