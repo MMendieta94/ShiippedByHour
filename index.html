@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship Plan vs Actual por Hora · TIJ2</title>
+<style>
+  :root{
+    --bg:#f3f5f9; --card:#ffffff; --ink:#1b2333; --muted:#5d6779; --line:#dde2ea;
+    --blue:#2f6bd8; --blue-soft:#e8f0fd; --good:#1e8a4c; --bad:#c4352b; --warn:#b7791f;
+    --bar:#2f6bd8; --bar-pend:#b9c2d0; --plan:#1b2333; --grid:#e7ebf1;
+  }
+  body.tv{
+    --bg:#0e1420; --card:#161e2d; --ink:#eef2f8; --muted:#9aa6bb; --line:#2a3447;
+    --blue:#5b93f5; --blue-soft:#1d2b45; --good:#3fbf74; --bad:#ff6b5e; --warn:#f0b445;
+    --bar:#5b93f5; --bar-pend:#3a4559; --plan:#eef2f8; --grid:#253046;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}
+  .wrap{max-width:1400px;margin:0 auto;padding:18px}
+  header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  header.top h1{margin:0;font-size:22px}
+  header.top .sub{color:var(--muted);font-size:13px}
+  header.top .spacer{flex:1}
+  .clock{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:16px}
+  .hint{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  input[type=text],input[type=password],input[type=number],select{
+    border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px;background:var(--card);color:var(--ink)}
+  input.tok{flex:1;min-width:240px}
+  button{border:1px solid var(--blue);background:var(--card);color:var(--blue);border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer}
+  button.primary{background:var(--blue);color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  .ok{color:var(--good)} .err{color:var(--bad)}
+  .drop{border:2px dashed #b7c0cf;border-radius:10px;padding:26px;text-align:center;cursor:pointer;color:var(--muted)}
+  .drop.over{border-color:var(--blue);background:var(--blue-soft)}
+  .drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+  .progress{height:6px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
+  .progress > div{height:100%;width:0;background:var(--blue);transition:width .2s}
+  .settings label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+  .settings input,.settings select{width:150px}
+  details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .kpi .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .neg{color:var(--bad)} .pos{color:var(--good)}
+
+  .meter{position:relative;height:14px;background:var(--grid);border-radius:7px;margin:4px 0 2px;overflow:visible}
+  .meter .fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:7px}
+  .meter .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--plan)}
+  .meterlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+  .main{display:grid;grid-template-columns:minmax(520px,1.1fr) 1fr;gap:14px}
+  @media(max-width:1400px){.main{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+  th:first-child,td:first-child{text-align:left}
+  td input.plan{width:90px;text-align:right;padding:3px 6px;font-size:14px}
+  tr.cur td{background:var(--blue-soft)}
+  tr.pend td{color:var(--muted)}
+  tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:none}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;background:var(--blue);color:#fff;margin-left:6px;vertical-align:middle}
+  .ic{font-size:11px;margin-right:3px}
+  svg text{fill:var(--muted);font-size:12px}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .legend i.line{height:0;border-top:2px dashed var(--plan);border-radius:0;vertical-align:3px}
+  #tip{position:fixed;pointer-events:none;background:#1b2333;color:#fff;padding:8px 10px;border-radius:6px;font-size:12.5px;display:none;z-index:9;line-height:1.5}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  .foot{color:var(--muted);font-size:12px;margin-top:4px}
+
+  /* ---- modo pantalla ---- */
+  body.tv .admin{display:none !important}
+  body.tv .wrap{max-width:none;padding:22px 28px}
+  body.tv header.top h1{font-size:34px}
+  body.tv header.top .sub{font-size:18px}
+  body.tv .clock{font-size:38px}
+  body.tv .kpi .l{font-size:15px}
+  body.tv .kpi .v{font-size:46px}
+  body.tv .kpi .s{font-size:15px}
+  body.tv th{font-size:15px}
+  body.tv td{font-size:24px;padding:7px 12px}
+  body.tv td input.plan{display:none}
+  body.tv svg text{font-size:15px}
+  body.tv .legend{font-size:15px}
+  body.tv .meterlbl{font-size:15px}
+  body:not(.tv) .tvonly{display:none}
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px}
+  .tabs .tab{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:600;padding:10px 18px;margin-bottom:-2px}
+  .tabs .tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .view{display:none} .view.on{display:block}
+  body.tv #view-tv{display:block} body.tv #view-reportes{display:none !important}
+  #planCard .row{align-items:flex-end}
+  #planCard h2{margin:0 8px 0 0;align-self:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ship Plan vs Ship Actual · por hora</h1>
+      <div class="sub" id="subtitle">TIJ2 · OrderDetailsReport</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="sub" id="dataStamp"></div>
+    <div class="clock" id="clock"></div>
+    <button id="btnTv" class="admin">Modo pantalla</button>
+    <button id="btnExitTv" class="tvonly" style="opacity:.35">Salir</button>
+  </header>
+
+  <nav class="tabs admin">
+    <button data-view="tv" class="tab">TV</button>
+    <button data-view="reportes" class="tab">Reportes</button>
+  </nav>
+
+  <!-- ====== VISTA REPORTES ====== -->
+  <section id="view-reportes" class="view admin">
+    <div class="card">
+    <h2>Publicar en GitHub</h2>
+    <p class="hint">Al cargar el reporte aquí, la página guarda un resumen (unidades enviadas por hora y la configuración del plan) en el repositorio <b id="repoLbl"></b>. La pantalla y cualquier otra computadora lo leen solas cada 10 minutos.</p>
+    <div class="row">
+      <input id="tok" class="tok" type="password" placeholder="Token de GitHub (solo en esta computadora)" autocomplete="off">
+      <button class="primary" id="btnSaveTok">Guardar token</button>
+      <button id="btnDelTok">Quitar token</button>
+      <button id="btnPub">Publicar ahora</button>
+      <button id="btnRead">Leer de GitHub</button>
+    </div>
+    <div class="foot" id="tokState"></div>
+    <div class="foot" id="ghState"></div>
+    <details>
+      <summary>Repositorio y archivo</summary>
+      <div class="row settings" style="margin-top:8px">
+        <label>Repositorio (usuario/repo)<input id="cfgRepo" type="text" style="width:220px"></label>
+        <label>Rama<input id="cfgBranch" type="text"></label>
+        <label>Archivo de datos<input id="cfgPath" type="text" style="width:240px"></label>
+        <button id="btnCfgSave" style="align-self:flex-end">Guardar</button>
+      </div>
+    </details>
+  </div>
+
+    <div class="card">
+      <h2>OrderDetailsReport</h2>
+      <p class="hint">Unidades = columna <b>Quantity</b> (J) · hora = columna <b>Shipped</b> (P). El nombre del archivo debe comenzar con <b>OrderDetailsReport</b>.</p>
+      <div class="drop" id="drop"><b>Arrastra o haz clic para cargar</b>.xlsx · archivos grandes se leen por partes</div>
+      <input type="file" id="file" accept=".xlsx" hidden>
+      <div class="progress" id="prog"><div></div></div>
+      <div class="foot" id="fileState"></div>
+      <div class="row" style="margin-top:12px">
+        <span class="foot" style="margin:0">Los datos procesados se guardan en este navegador: para actualizar solo vuelve a cargar el archivo.</span>
+        <button id="btnClear">Borrar datos guardados</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== VISTA TV ====== -->
+  <section id="view-tv" class="view">
+    <div class="card settings admin" id="planCard">
+      <div class="row">
+        <h2>Plan</h2>
+        <label>Plan por hora<input id="sPlan" type="number" min="0" step="1"></label>
+        <label>Hora de inicio<select id="sStart"></select></label>
+        <label>Horas del turno<input id="sHours" type="number" min="1" max="24" step="1"></label>
+        <label>Day<select id="sDate" title="Días que vienen en la columna Shipped del reporte"></select></label>
+        <button id="btnResetPlan" title="El plan de cada hora se puede cambiar directo en la tabla">Quitar cambios por hora</button>
+      </div>
+    </div>
+    <div id="board"></div>
+  </section>
+</div>
+<div id="tip"></div>
+
+<script>
+/*PARSER_START*/
+// ---------- Lector de .xlsx por partes (sin librerías) ----------
+function findEOCD(dv){
+  const min = Math.max(0, dv.byteLength - 65557);
+  for(let i = dv.byteLength - 22; i >= min; i--){ if(dv.getUint32(i,true) === 0x06054b50) return i; }
+  throw new Error('El archivo no parece un .xlsx válido.');
+}
+function zipEntries(buf){
+  const dv = new DataView(buf), e = findEOCD(dv);
+  const count = dv.getUint16(e+10,true); let p = dv.getUint32(e+16,true);
+  const out = {}; const td = new TextDecoder();
+  for(let i=0;i<count;i++){
+    if(dv.getUint32(p,true) !== 0x02014b50) break;
+    const method = dv.getUint16(p+10,true), csize = dv.getUint32(p+20,true);
+    const nlen = dv.getUint16(p+28,true), xlen = dv.getUint16(p+30,true), clen = dv.getUint16(p+32,true);
+    const loff = dv.getUint32(p+42,true);
+    const name = td.decode(new Uint8Array(buf, p+46, nlen));
+    out[name.replace(/^\//,'')] = {method, csize, loff};
+    p += 46 + nlen + xlen + clen;
+  }
+  return out;
+}
+function entryStream(buf, ent){
+  const dv = new DataView(buf);
+  const start = ent.loff + 30 + dv.getUint16(ent.loff+26,true) + dv.getUint16(ent.loff+28,true);
+  const s = new Blob([new Uint8Array(buf, start, ent.csize)]).stream();
+  if(ent.method === 0) return s;
+  if(ent.method === 8) return s.pipeThrough(new DecompressionStream('deflate-raw'));
+  throw new Error('Compresión no soportada en el .xlsx');
+}
+async function entryText(buf, ent){ return await new Response(entryStream(buf, ent)).text(); }
+function xmlUnescape(s){
+  return s.indexOf('&') < 0 ? s : s.replace(/&(amp|lt|gt|quot|apos|#x[0-9a-fA-F]+|#\d+);/g,(m,c)=>{
+    if(c==='amp')return '&'; if(c==='lt')return '<'; if(c==='gt')return '>'; if(c==='quot')return '"'; if(c==='apos')return "'";
+    return String.fromCodePoint(c[1]==='x'?parseInt(c.slice(2),16):parseInt(c.slice(1),10));
+  });
+}
+function textOf(xml){ let s='', m; const re=/<(?:\w+:)?t\b[^>]*>([\s\S]*?)<\/(?:\w+:)?t>/g; while((m=re.exec(xml))) s+=m[1]; return xmlUnescape(s); }
+function colIndex(letters){ let n=0; for(const ch of letters) n = n*26 + ch.charCodeAt(0)-64; return n-1; }
+function attrs(tag){ const o={}; let m; const re=/([\w:]+)="([^"]*)"/g; while((m=re.exec(tag))) o[m[1]]=m[2]; return o; }
+
+async function findFirstSheet(buf, ents){
+  try{
+    const wb = await entryText(buf, ents['xl/workbook.xml']);
+    const sh = /<(?:\w+:)?sheet\b([^>]*)>/.exec(wb); const a = attrs(sh[1]);
+    const rid = a['r:id'] || Object.entries(a).find(([k])=>/:id$/.test(k))[1];
+    const rels = await entryText(buf, ents['xl/_rels/workbook.xml.rels']);
+    let m; const re=/<(?:\w+:)?Relationship\b([^>]*)>/g;
+    while((m=re.exec(rels))){ const r=attrs(m[1]); if(r.Id===rid){ let t=r.Target.replace(/^\//,''); if(!t.startsWith('xl/')) t='xl/'+t; if(ents[t]) return t; } }
+  }catch(e){}
+  return Object.keys(ents).filter(n=>/^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
+}
+
+// Convierte un valor de la columna Shipped a partes de fecha/hora (hora local del reporte)
+function toParts(v){
+  if(v === null || v === undefined || v === '') return null;
+  if(typeof v === 'number'){
+    if(!(v > 1)) return null;
+    const d = new Date(Math.round((v - 25569) * 864e5));
+    return {y:d.getUTCFullYear(), mo:d.getUTCMonth()+1, d:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes(), s:d.getUTCSeconds()};
+  }
+  const s = String(v).trim(); let m;
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s)))
+    return {y:+m[1], mo:+m[2], d:+m[3], h:+m[4], mi:+m[5], s:+(m[6]||0)};
+  if((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/.exec(s))){
+    let h = +m[4]; const ap = (m[7]||'').toUpperCase();
+    if(ap==='PM' && h<12) h+=12; if(ap==='AM' && h===12) h=0;
+    return {y:+m[3], mo:+m[1], d:+m[2], h, mi:+m[5], s:+(m[6]||0)};
+  }
+  if(/^\d+(\.\d+)?$/.test(s)) return toParts(parseFloat(s));
+  return null;
+}
+const pad2 = n => String(n).padStart(2,'0');
+const dkey = p => `${p.y}-${pad2(p.mo)}-${pad2(p.d)}`;
+
+// Lee el reporte y regresa {agg: {"YYYY-MM-DD|H": [unidades, segundoMaxDentroDeLaHora, lineas]}, ...}
+async function parseOrderDetails(buf, onProgress){
+  const ents = zipEntries(buf);
+  const sheetPath = await findFirstSheet(buf, ents);
+  if(!sheetPath) throw new Error('No encontré la hoja dentro del archivo.');
+  let sst = null;
+  if(ents['xl/sharedStrings.xml']){
+    const x = await entryText(buf, ents['xl/sharedStrings.xml']);
+    sst = []; let m; const re=/<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g;
+    while((m=re.exec(x))) sst.push(textOf(m[1]));
+  }
+  let colQ = 9, colS = 15, headerFound = false, rowNum = 0;     // J y P por defecto
+  const agg = {}; let lines = 0, shippedLines = 0, units = 0, noShip = 0;
+  const rowRe = /<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
+  const cellRe = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
+  const vRe = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/;
+
+  function cellValue(at, inner){
+    const t = (/\bt="(\w+)"/.exec(at)||[])[1];
+    if(!inner) return null;
+    if(t === 'inlineStr') return textOf(inner);
+    const vm = vRe.exec(inner); if(!vm) return null;
+    const raw = vm[1];
+    if(t === 's') return sst ? sst[+raw] : null;
+    if(t === 'str' || t === 'd' || t === 'e') return xmlUnescape(raw);
+    if(t === 'b') return raw === '1';
+    const n = Number(raw); return isNaN(n) ? raw : n;
+  }
+  function processRows(text){
+    let rm; rowRe.lastIndex = 0;
+    while((rm = rowRe.exec(text))){
+      rowNum++;
+      const body = rm[1]; if(!body) continue;
+      let cm, idx = -1, q = null, sh = null; cellRe.lastIndex = 0;
+      const check = !headerFound && rowNum <= 25;
+      while((cm = cellRe.exec(body))){
+        const at = cm[1]; const r = /\br="([A-Z]+)\d+"/.exec(at);
+        idx = r ? colIndex(r[1]) : idx + 1;
+        if(check){
+          const v = cellValue(at, cm[2]);
+          if(typeof v === 'string'){
+            const k = v.trim().toLowerCase();
+            if(k === 'quantity'){ colQ = idx; headerFound = true; }
+            else if(k === 'shipped'){ colS = idx; headerFound = true; }
+          }
+          continue;
+        }
+        if(idx === colQ) q = cellValue(at, cm[2]);
+        else if(idx === colS) sh = cellValue(at, cm[2]);
+      }
+      if(check) continue;
+      let qn = typeof q === 'number' ? q : parseFloat(String(q ?? '').replace(/,/g,''));
+      if(!isFinite(qn)) continue;
+      lines++;
+      const p = toParts(sh);
+      if(!p){ noShip++; continue; }
+      const key = dkey(p) + '|' + p.h;
+      const a = agg[key] || (agg[key] = [0,0,0]);
+      a[0] += qn; a[2]++; const sec = p.mi*60 + p.s; if(sec > a[1]) a[1] = sec;
+      shippedLines++; units += qn;
+    }
+  }
+  const total = ents[sheetPath].csize;   // aprox.: el XML suele pesar ~10x lo comprimido
+  const src = entryStream(buf, ents[sheetPath]);
+  const reader = src.getReader(); const dec = new TextDecoder(); let carry = '';
+  let approxRatio = 10; let outBytes = 0;
+  while(true){
+    const {value, done} = await reader.read();
+    if(done) break;
+    outBytes += value.byteLength;
+    carry += dec.decode(value, {stream:true});
+    const cut = lastRowEnd(carry);
+    if(cut > 0){ processRows(carry.slice(0, cut)); carry = carry.slice(cut); }
+    if(onProgress) onProgress(Math.min(0.99, outBytes / (total * approxRatio)));
+  }
+  carry += dec.decode();
+  processRows(carry);
+  if(onProgress) onProgress(1);
+  return {agg, lines, shippedLines, noShip, units, headerFound};
+}
+function lastRowEnd(s){
+  const a = s.lastIndexOf('</row>'); const b = s.search(/<\/\w+:row>(?![\s\S]*<\/\w+:row>)/);
+  let best = a >= 0 ? a + 6 : -1;
+  if(b >= 0){ const e = s.indexOf('>', b) + 1; if(e > best) best = e; }
+  return best;
+}
+/*PARSER_END*/
+
+/*MODEL_START*/
+// ---------- Cálculo del tablero ----------
+function addDaysKey(key, n){ const [y,m,d] = key.split('-').map(Number); const t = new Date(Date.UTC(y,m-1,d+n)); return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth()+1)}-${pad2(t.getUTCDate())}`; }
+function localDate(key, hour){ const [y,m,d] = key.split('-').map(Number); return new Date(y, m-1, d, hour, 0, 0, 0); }
+function nowKey(now){ return `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`; }
+
+function autoShiftDate(agg, S, N, now){
+  // fecha (inicio del turno) que contiene la hora más reciente con envíos, sin pasar de "ahora"
+  let best = null, bestT = -1;
+  for(const k in agg){
+    const [dk, h] = k.split('|'); const t = localDate(dk, +h).getTime();
+    if(t <= now.getTime() && t > bestT){ bestT = t; best = {dk, h:+h}; }
+  }
+  if(!best) return nowKey(now);
+  // ¿esa hora cae dentro del turno que empezó ese mismo día o el día anterior?
+  for(const off of [0,-1]){
+    const sd = addDaysKey(best.dk, off); const st = localDate(sd, S).getTime();
+    if(bestT >= st && bestT < st + N*3600e3) return sd;
+  }
+  return best.dk;
+}
+
+function computeBoard(data, st, now){
+  const agg = data.agg || {};
+  const S = +st.startHour, N = +st.hours, P = +st.planPerHour, ov = st.overrides || {};
+  const shiftDate = st.date && st.date !== 'auto' ? st.date : autoShiftDate(agg, S, N, now);
+  const wStart = localDate(shiftDate, S).getTime(), wEnd = wStart + N*3600e3;
+  // hora del reporte: fecha del archivo (descarga) si existe; nunca después de "ahora"
+  let lastShip = 0; const rows = [];
+  for(let i=0;i<N;i++){
+    const t0 = wStart + i*3600e3; const d = new Date(t0);
+    const key = nowKey(d) + '|' + d.getHours();
+    const a = agg[key];
+    if(a && t0 <= now.getTime()) lastShip = Math.max(lastShip, t0 + a[1]*1000);
+    rows.push({i, t0, t1:t0+3600e3, hod:d.getHours(), key, actual: a ? a[0] : 0, plan: ov[d.getHours()] != null ? +ov[d.getHours()] : P});
+  }
+  let R = data.reportTime ? Math.min(now.getTime(), data.reportTime) : Math.min(now.getTime(), lastShip || now.getTime());
+  if(data.reportTime && data.reportTime < wStart) R = Math.min(now.getTime(), Math.max(lastShip, data.reportTime));
+  let planShift=0, actualShift=0, planToDate=0, actualToDate=0, cumP=0, cumA=0, cumB=0;
+  for(const r of rows){
+    planShift += r.plan; actualShift += r.actual;
+    if(r.t1 <= R){ r.status='closed'; r.frac=1; }
+    else if(r.t0 <= R){ r.status='current'; r.frac=(R - r.t0)/3600e3; }
+    else { r.status='pending'; r.frac=0; }
+    if(r.status !== 'pending'){
+      r.planDue = r.plan * r.frac; r.balance = r.actual - r.planDue;
+      planToDate += r.planDue; actualToDate += r.actual; cumB += r.balance;
+    }
+    cumP += r.plan; r.cumPlan = cumP;
+    if(r.status !== 'pending'){ cumA += r.actual; r.cumActual = cumA; r.cumBalance = cumB; }
+  }
+  const hoursLeft = Math.max(0, (wEnd - Math.max(R, wStart))/3600e3);
+  const elapsed = Math.max(0, (Math.min(R, wEnd) - wStart)/3600e3);
+  const remaining = planShift - actualShift;
+  return {
+    shiftDate, rows, R, wStart, wEnd, planShift, actualShift, planToDate, actualToDate,
+    balance: actualToDate - planToDate,
+    pct: planToDate > 0 ? actualToDate / planToDate : null,
+    remaining, hoursLeft, elapsed,
+    needRate: hoursLeft > 0 && remaining > 0 ? remaining / hoursLeft : null,
+    projection: elapsed > 0.25 ? actualToDate + (actualToDate/elapsed) * hoursLeft : null,
+    outside: Object.keys(agg).length
+  };
+}
+/*MODEL_END*/
+
+// ---------- Estado y almacenamiento ----------
+const LS = {
+  data:'shipHora.data', settings:'shipHora.settings', token:'shipHora.ghToken', cfg:'shipHora.ghCfg'
+};
+const DEFAULT_SETTINGS = {planPerHour:16667, startHour:6, hours:12, date:'auto', overrides:{}};
+const DEFAULT_CFG = {repo:'mmendieta94/HEATMAP', branch:'main', path:'data/ship_por_hora.json'};
+function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+const params = new URLSearchParams(location.search);
+let cfg = Object.assign({}, DEFAULT_CFG, lsGet(LS.cfg, {}));
+if(params.get('repo')) cfg.repo = params.get('repo');
+if(params.get('path')) cfg.path = params.get('path');
+if(params.get('branch')) cfg.branch = params.get('branch');
+let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(LS.settings, {}));
+let data = lsGet(LS.data, null);       // {agg, fileName, reportTime, loadedAt, stats}
+let token = (()=>{ try{ return localStorage.getItem(LS.token) || ''; }catch(e){ return ''; } })();
+let ghInfo = {checked:null, published:null, msg:'', err:false};
+
+// ---------- Formato ----------
+const nf = new Intl.NumberFormat('en-US', {maximumFractionDigits:0});
+const fmt = n => n == null || !isFinite(n) ? '—' : nf.format(Math.round(n));
+const fmtBal = n => { if(n == null || !isFinite(n)) return ''; const r = Math.round(n); return r < 0 ? `(${nf.format(-r)})` : nf.format(r); };
+const fmtTime = t => { const d = new Date(t); return d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+const fmtDT = t => { const d = new Date(t); return d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'}) + ', ' + fmtTime(t); };
+const hourLbl = h => `${pad2(h)}:00`;
+const dayLbl = k => k.split('-').reverse().join('-');   // 2026-11-30 → 30-11-2026
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- Render ----------
+function render(){
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  const board = document.getElementById('board');
+  fillDateSelect();
+  if(!data || !data.agg){
+    board.innerHTML = `<div class="card empty">${document.body.classList.contains('tv') ? 'Esperando datos publicados en GitHub…' : 'Carga un OrderDetailsReport en la vista <b>Reportes</b> para ver el tablero.'}</div>`;
+    document.getElementById('dataStamp').textContent = '';
+    return;
+  }
+  const b = computeBoard(data, settings, now);
+  const dLbl = localDate(b.shiftDate, 12).toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('subtitle').textContent = `TIJ2 · Day ${dayLbl(b.shiftDate)} · ${dLbl} · ${hourLbl(settings.startHour)}–${hourLbl((+settings.startHour + +settings.hours)%24)}`;
+  document.getElementById('dataStamp').textContent = `Datos al ${fmtDT(b.R)}`;
+
+  const balCls = b.balance < 0 ? 'neg' : 'pos';
+  const pctCls = b.pct == null ? '' : (b.pct >= 1 ? 'pos' : 'neg');
+  const fillPct = Math.min(100, b.actualShift / b.planShift * 100);
+  const markPct = Math.min(100, b.planToDate / b.planShift * 100);
+  let html = `
+  <div class="kpis">
+    <div class="kpi"><div class="l">Plan del turno</div><div class="v">${fmt(b.planShift)}</div><div class="s">${settings.hours} h × ${fmt(settings.planPerHour)}</div></div>
+    <div class="kpi"><div class="l">Ship Actual</div><div class="v">${fmt(b.actualShift)}</div><div class="s">${fmt(b.actualShift/b.planShift*100)}% del plan del turno</div></div>
+    <div class="kpi"><div class="l">Plan a la hora</div><div class="v">${fmt(b.planToDate)}</div><div class="s">al ${fmtTime(b.R)}</div></div>
+    <div class="kpi"><div class="l">Balance</div><div class="v ${balCls}">${b.balance<0?'▼ ':'▲ '}${fmtBal(b.balance)}</div><div class="s">${b.balance<0?'Debajo del plan':'Arriba del plan'}</div></div>
+    <div class="kpi"><div class="l">Cumplimiento</div><div class="v ${pctCls}">${b.pct==null?'—':fmt(b.pct*100)+'%'}</div><div class="s">real vs plan a la hora</div></div>
+    <div class="kpi"><div class="l">Ritmo requerido</div><div class="v">${b.needRate==null?(b.remaining<=0?'✓':'—'):fmt(b.needRate)}</div><div class="s">${b.remaining<=0?'Meta del turno cumplida':`u/h para cerrar · faltan ${fmt(b.remaining)}`}</div></div>
+  </div>
+  <div class="card">
+    <div class="meterlbl"><span>Avance del turno: <b>${fmt(b.actualShift)}</b> de ${fmt(b.planShift)}</span><span>Proyección al cierre: <b>${b.projection==null?'—':fmt(b.projection)}</b></span></div>
+    <div class="meter" title="Línea = plan a la hora"><div class="fill" style="width:${fillPct}%"></div><div class="mark" style="left:calc(${markPct}% - 1px)"></div></div>
+    <div class="meterlbl"><span>0</span><span>Línea vertical = plan a la hora (${fmt(b.planToDate)})</span><span>${fmt(b.planShift)}</span></div>
+  </div>
+  <div class="main">
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Hora</th><th>Ship Plan</th><th>Ship Actual</th><th>Balance acum.</th><th>Ship Balance</th></tr></thead>
+        <tbody>`;
+  for(const r of b.rows){
+    const cls = r.status === 'current' ? 'cur' : (r.status === 'pending' ? 'pend' : '');
+    const bal = r.status === 'pending' ? '' : `<span class="${r.balance<0?'neg':'pos'}"><span class="ic">${r.balance<0?'▼':'▲'}</span>${fmtBal(r.balance)}</span>`;
+    const cbal = r.status === 'pending' ? '' : `<span class="${r.cumBalance<0?'neg':'pos'}">${fmtBal(r.cumBalance)}</span>`;
+    const tag = r.status === 'current' ? `<span class="tag">en curso · ${Math.round(r.frac*60)} min</span>` : '';
+    const planCell = document.body.classList.contains('tv')
+      ? fmt(r.plan)
+      : `<input class="plan" type="number" data-h="${r.hod}" value="${r.plan}" title="Plan de esta hora">`;
+    html += `<tr class="${cls}"><td>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}${tag}</td><td>${planCell}</td>
+      <td>${r.status==='pending' && !r.actual ? '' : fmt(r.actual)}</td><td>${cbal}</td><td>${bal}</td></tr>`;
+  }
+  html += `<tr class="tot"><td>Total</td><td>${fmt(b.planShift)}</td><td>${fmt(b.actualShift)}</td><td></td><td><span class="${balCls}">${fmtBal(b.balance)}</span></td></tr>
+        </tbody></table>
+      <div class="foot">${data.fileName ? 'Archivo: <b>'+esc(data.fileName)+'</b> · ' : ''}cargado ${data.loadedAt ? fmtDT(data.loadedAt) : ''}. Balance de la hora en curso contra el plan proporcional a los minutos transcurridos.</div>
+    </div>
+    <div class="card">
+      <h2>Unidades enviadas por hora</h2>
+      <div class="legend"><span><i style="background:var(--bar)"></i>Ship Actual</span><span><i class="line"></i>Ship Plan</span></div>
+      ${chartSVG(b)}
+    </div>
+  </div>`;
+  board.innerHTML = html;
+  board.querySelectorAll('input.plan').forEach(inp => inp.addEventListener('change', e => {
+    const h = e.target.dataset.h, v = e.target.value.trim();
+    settings.overrides = settings.overrides || {};
+    if(v === '' || +v === +settings.planPerHour) delete settings.overrides[h]; else settings.overrides[h] = Math.max(0, Math.round(+v));
+    saveSettings();
+  }));
+  bindTips();
+}
+
+function chartSVG(b){
+  const W = 760, H = 380, ml = 58, mr = 12, mt = 14, mb = 34;
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const maxV = Math.max(1, ...b.rows.map(r => Math.max(r.actual, r.plan))) * 1.12;
+  const step = niceStep(maxV / 5); const top = Math.ceil(maxV / step) * step;
+  const y = v => mt + ih - v / top * ih;
+  const bw = iw / b.rows.length; const barW = Math.max(6, bw - 8);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Unidades enviadas por hora contra plan">`;
+  for(let v = 0; v <= top + 1e-9; v += step){
+    s += `<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+    s += `<text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v>=1000? nf.format(v/1000)+'k' : v}</text>`;
+  }
+  b.rows.forEach((r, i) => {
+    const x = ml + i*bw + (bw - barW)/2;
+    if(r.actual > 0){
+      const h = Math.max(2, y(0) - y(r.actual)); const yy = y(0) - h; const rad = Math.min(4, barW/2, h);
+      const fill = r.status === 'pending' ? 'var(--bar-pend)' : 'var(--bar)';
+      s += `<path d="M${x},${y(0)} V${yy+rad} Q${x},${yy} ${x+rad},${yy} H${x+barW-rad} Q${x+barW},${yy} ${x+barW},${yy+rad} V${y(0)} Z" fill="${fill}" ${r.status==='current'?'fill-opacity="0.75"':''}/>`;
+    }
+    s += `<line x1="${ml+i*bw+2}" x2="${ml+(i+1)*bw-2}" y1="${y(r.plan)}" y2="${y(r.plan)}" stroke="var(--plan)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    s += `<text x="${ml+i*bw+bw/2}" y="${H-12}" text-anchor="middle">${pad2(r.hod)}</text>`;
+    const st = r.status==='pending' ? 'Pendiente' : (r.status==='current' ? `En curso (${Math.round(r.frac*60)} min)` : 'Cerrada');
+    const tip = `<b>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}</b> · ${st}<br>Ship Actual: ${fmt(r.actual)}<br>Ship Plan: ${fmt(r.plan)}${r.status!=='pending'?'<br>Balance: '+fmtBal(r.balance):''}`;
+    s += `<rect class="hit" x="${ml+i*bw}" y="${mt}" width="${bw}" height="${ih}" fill="transparent" data-tip="${esc(tip)}"/>`;
+  });
+  s += `<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+  return s + '</svg>';
+}
+function niceStep(x){ const p = Math.pow(10, Math.floor(Math.log10(x))); const f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function bindTips(){
+  const tip = document.getElementById('tip');
+  document.querySelectorAll('rect.hit').forEach(el => {
+    el.addEventListener('mousemove', e => { tip.innerHTML = el.dataset.tip; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+    el.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+
+function fillDateSelect(){
+  const sel = document.getElementById('sDate');
+  const dates = new Set();
+  if(data && data.agg) for(const k in data.agg) dates.add(k.split('|')[0]);
+  const list = [...dates].sort().reverse();
+  const want = ['auto', ...list];
+  const cur = [...sel.options].map(o => o.value).join(',');
+  if(cur !== want.join(',')){
+    sel.innerHTML = `<option value="auto">Más reciente</option>` + list.map(d => `<option value="${d}">${dayLbl(d)}</option>`).join('');
+  }
+  sel.value = want.includes(settings.date) ? settings.date : 'auto';
+}
+function syncSettingsUI(){
+  document.getElementById('sPlan').value = settings.planPerHour;
+  document.getElementById('sStart').value = String(settings.startHour);
+  document.getElementById('sHours').value = settings.hours;
+  fillDateSelect();
+}
+
+// ---------- Carga de archivo ----------
+async function handleFile(f){
+  const st = document.getElementById('fileState'), prog = document.getElementById('prog'), bar = prog.firstElementChild;
+  if(!/^OrderDetailsReport/i.test(f.name)){ st.innerHTML = `<span class="err">El archivo debe comenzar con "OrderDetailsReport". Recibí: ${esc(f.name)}</span>`; return; }
+  if(typeof DecompressionStream === 'undefined'){ st.innerHTML = '<span class="err">Este navegador no puede leer el archivo. Usa Chrome o Edge actualizados.</span>'; return; }
+  st.textContent = 'Leyendo ' + f.name + '…'; prog.style.display = 'block'; bar.style.width = '0%';
+  const t0 = performance.now();
+  try{
+    const buf = await f.arrayBuffer();
+    const res = await parseOrderDetails(buf, p => bar.style.width = (p*100).toFixed(0) + '%');
+    if(!res.shippedLines) throw new Error('No encontré líneas con fecha en "Shipped".');
+    data = {agg: res.agg, fileName: f.name, reportTime: f.lastModified || null, loadedAt: Date.now(),
+            stats: {lines: res.lines, shipped: res.shippedLines, units: res.units, headerFound: res.headerFound}};
+    lsSet(LS.data, data);
+    st.innerHTML = `<span class="ok">✓ ${esc(f.name)}</span> · ${fmt(res.shippedLines)} líneas enviadas · ${fmt(res.units)} unidades en todo el reporte · ${((performance.now()-t0)/1000).toFixed(1)} s` +
+      (res.headerFound ? '' : ' · <span class="err">no encontré encabezados, usé columnas J y P</span>');
+    render();
+    if(token) publish();
+    setTimeout(() => showView('tv'), 900);
+  }catch(e){
+    st.innerHTML = `<span class="err">Error: ${esc(e.message || e)}</span>`;
+  }finally{ setTimeout(()=> prog.style.display = 'none', 600); }
+}
+
+// ---------- GitHub ----------
+function b64utf8(str){ const bytes = new TextEncoder().encode(str); let bin = ''; for(let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(bin); }
+const apiUrl = () => `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
+function payload(){
+  return {kind:'ship-por-hora', v:1, publishedAt: Date.now(), fileName: data.fileName, reportTime: data.reportTime, loadedAt: data.loadedAt,
+          settings: {planPerHour: settings.planPerHour, startHour: settings.startHour, hours: settings.hours, date: settings.date, overrides: settings.overrides||{}},
+          agg: data.agg};
+}
+let publishing = false, pubTimer = null;
+async function publish(){
+  if(!token){ setGh('Guarda un token para publicar.', true); return; }
+  if(!data){ setGh('No hay datos para publicar.', true); return; }
+  if(publishing) return; publishing = true; setGh('Publicando…');
+  try{
+    const h = {Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'};
+    for(let attempt=0; attempt<2; attempt++){
+      let sha;
+      const g = await fetch(apiUrl() + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {headers:h, cache:'no-store'});
+      if(g.ok) sha = (await g.json()).sha; else if(g.status !== 404) throw new Error('GitHub ' + g.status + ' al leer');
+      const body = JSON.stringify({message:'Ship por hora · ' + (data.fileName||'') , content: b64utf8(JSON.stringify(payload())), branch: cfg.branch, sha});
+      const p = await fetch(apiUrl(), {method:'PUT', headers:Object.assign({'Content-Type':'application/json'}, h), body});
+      if(p.ok){ ghInfo.published = Date.now(); setGh('datos publicados'); return; }
+      if((p.status === 409 || p.status === 422) && attempt === 0) continue;
+      const j = await p.json().catch(()=>({}));
+      throw new Error('GitHub ' + p.status + (j.message ? ': ' + j.message : ''));
+    }
+  }catch(e){ setGh('No se pudo publicar · ' + e.message, true); }
+  finally{ publishing = false; }
+}
+function schedulePublish(){ if(!token || !data) return; clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1500); }
+
+async function readGitHub(force){
+  let j = null, err = '';
+  try{
+    const h = {Accept:'application/vnd.github.raw+json'}; if(token) h.Authorization = 'Bearer ' + token;
+    const r = await fetch(apiUrl() + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {headers:h, cache:'no-store'});
+    if(r.ok) j = JSON.parse(await r.text()); else err = 'GitHub ' + r.status;
+  }catch(e){ err = e.message; }
+  if(!j){
+    try{
+      const r = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${cfg.path}?t=${Date.now()}`, {cache:'no-store'});
+      if(r.ok) j = await r.json(); else err = err || ('raw ' + r.status);
+    }catch(e){ err = err || e.message; }
+  }
+  ghInfo.checked = Date.now();
+  if(!j || j.kind !== 'ship-por-hora'){ setGh('No se pudo leer de GitHub' + (err ? ' · ' + err : ''), true); return false; }
+  ghInfo.published = j.publishedAt;
+  const newer = !data || !data.loadedAt || (j.loadedAt || 0) > (data.loadedAt || 0) ||
+                (data.fromGitHub && (j.publishedAt||0) > (data.publishedAt||0));
+  if(force || newer){
+    data = {agg: j.agg, fileName: j.fileName, reportTime: j.reportTime, loadedAt: j.loadedAt, publishedAt: j.publishedAt, fromGitHub: true};
+    settings = Object.assign({}, DEFAULT_SETTINGS, j.settings || {});
+    lsSet(LS.data, data); lsSet(LS.settings, settings); syncSettingsUI();
+    setGh('datos actualizados');
+  }else setGh('sin cambios');
+  render(); return true;
+}
+function setGh(msg, err){
+  ghInfo.msg = msg; ghInfo.err = !!err;
+  const parts = [];
+  if(ghInfo.checked) parts.push('GitHub revisado ' + fmtDT(ghInfo.checked));
+  if(ghInfo.published) parts.push('publicado ' + fmtDT(ghInfo.published));
+  parts.push(msg);
+  const el = document.getElementById('ghState');
+  el.innerHTML = `<span class="${err?'err':'ok'}">${esc(parts.join(' · '))}</span>`;
+}
+function syncTokenUI(){
+  document.getElementById('tokState').innerHTML = token ? '<span class="ok">✓ Token guardado en esta computadora: al cargar reportes o cambiar el plan se publican solos.</span>' : 'Sin token: esta computadora solo lee de GitHub.';
+  document.getElementById('repoLbl').textContent = `${cfg.repo} (${cfg.path})`;
+  document.getElementById('cfgRepo').value = cfg.repo; document.getElementById('cfgBranch').value = cfg.branch; document.getElementById('cfgPath').value = cfg.path;
+}
+
+// ---------- Vistas ----------
+function showView(v){
+  if(v !== 'reportes') v = 'tv';
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'view-' + v));
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
+  document.getElementById('btnTv').style.display = v === 'tv' ? '' : 'none';
+  lsSet('shipHora.view', v);
+}
+
+// ---------- Eventos ----------
+function saveSettings(){ lsSet(LS.settings, settings); render(); schedulePublish(); }
+(function init(){
+  document.querySelectorAll('.tabs .tab').forEach(t => t.onclick = () => showView(t.dataset.view));
+  showView(lsGet('shipHora.view', 'tv'));
+  const sStart = document.getElementById('sStart');
+  for(let h=0; h<24; h++) sStart.insertAdjacentHTML('beforeend', `<option value="${h}">${hourLbl(h)}</option>`);
+  syncSettingsUI(); syncTokenUI();
+  document.getElementById('sPlan').addEventListener('change', e => { settings.planPerHour = Math.max(0, Math.round(+e.target.value || 0)); saveSettings(); });
+  sStart.addEventListener('change', e => { settings.startHour = +e.target.value; saveSettings(); });
+  document.getElementById('sHours').addEventListener('change', e => { settings.hours = Math.min(24, Math.max(1, Math.round(+e.target.value || 12))); e.target.value = settings.hours; saveSettings(); });
+  document.getElementById('sDate').addEventListener('change', e => { settings.date = e.target.value; saveSettings(); });
+  document.getElementById('btnResetPlan').onclick = () => { settings.overrides = {}; saveSettings(); };
+  document.getElementById('btnClear').onclick = () => { if(confirm('¿Borrar los datos guardados en este navegador?')){ lsDel(LS.data); data = null; render(); } };
+
+  const drop = document.getElementById('drop'), file = document.getElementById('file');
+  drop.onclick = () => file.click();
+  file.onchange = () => { if(file.files[0]) handleFile(file.files[0]); file.value = ''; };
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+  document.getElementById('btnSaveTok').onclick = () => { const v = document.getElementById('tok').value.trim(); if(!v) return; token = v; try{ localStorage.setItem(LS.token, v); }catch(e){} document.getElementById('tok').value = ''; syncTokenUI(); if(data) publish(); };
+  document.getElementById('btnDelTok').onclick = () => { token = ''; try{ localStorage.removeItem(LS.token); }catch(e){} syncTokenUI(); };
+  document.getElementById('btnPub').onclick = publish;
+  document.getElementById('btnRead').onclick = () => readGitHub(true);
+  document.getElementById('btnCfgSave').onclick = () => {
+    cfg = {repo: document.getElementById('cfgRepo').value.trim() || DEFAULT_CFG.repo, branch: document.getElementById('cfgBranch').value.trim() || 'main', path: document.getElementById('cfgPath').value.trim() || DEFAULT_CFG.path};
+    lsSet(LS.cfg, cfg); syncTokenUI();
+  };
+
+  const enterTv = () => { document.body.classList.add('tv'); if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); render(); readGitHub(false); };
+  const exitTv = () => { document.body.classList.remove('tv'); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); render(); };
+  document.getElementById('btnTv').onclick = enterTv;
+  document.getElementById('btnExitTv').onclick = exitTv;
+  if(params.has('tv') || location.hash === '#tv') document.body.classList.add('tv');
+
+  render();
+  // La pantalla (o una PC sin datos) lee de GitHub al abrir y cada 10 minutos
+  if(document.body.classList.contains('tv') || !data || !token) readGitHub(false);
+  setInterval(() => { if(document.body.classList.contains('tv') || !token) readGitHub(false); }, 10*60*1000);
+  setInterval(render, 60*1000);   // reloj y minutos de la hora en curso
+})();
+</script>
+</body>
+</html>
