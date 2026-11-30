@@ -651,15 +651,15 @@ function render(){
       <div class="bhead"><h2><i class="dot" style="background:${BRAND_COLOR[br]}"></i>${br}</h2>
         <span class="bstat">Plan <b>${fmt(bp.shift)}</b>/shift · <b>${fmt(bp.value)}</b>/h · ${fmtPct(bp.pct)}${bp.auto ? ' <small>(backlog)</small>' : ''} · Shipped <b>${fmt(x.actualShift)}</b> · <span class="${xb}">${x.balance<0?'▼':'▲'} ${fmtBal(x.balance)}</span></span></div>
       <div class="bchart">${chartSVG(x, BRAND_COLOR[br])}</div>
-      <table><thead><tr><th>Time</th><th>Ship Plan</th><th>Ship Actual</th><th>Balance</th><th>Ship Balance</th></tr></thead><tbody>`;
+      <table><thead><tr><th>Time</th><th>Ship Plan</th><th>Ship Actual</th><th>Ship Balance</th></tr></thead><tbody>`;
     for(const r of x.rows){
       const cls = r.status === 'current' ? 'cur' : (r.status === 'pending' ? 'pend' : '');
       const bal = r.status === 'pending' ? '' : `<span class="${r.balance<0?'neg':'pos'}"><span class="ic">${r.balance<0?'▼':'▲'}</span>${fmtBal(r.balance)}</span>`;
       const cbal = r.status === 'pending' ? '' : `<span class="${r.cumBalance<0?'neg':'pos'}">${fmtBal(r.cumBalance)}</span>`;
       html += `<tr class="${cls}"><td>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}</td><td>${fmt(r.plan)}</td>
-        <td>${r.status==='pending' ? '' : fmt(r.actual)}</td><td>${cbal}</td><td>${bal}</td></tr>`;
+        <td>${r.status==='pending' ? '' : fmt(r.actual)}</td><td>${bal}</td></tr>`;
     }
-    html += `<tr class="tot"><td>Total</td><td>${fmt(x.planShift)}</td><td>${fmt(x.actualShift)}</td><td></td><td><span class="${xb}">${fmtBal(x.balance)}</span></td></tr>
+    html += `<tr class="tot"><td>Total</td><td>${fmt(x.planShift)}</td><td>${fmt(x.actualShift)}</td><td><span class="${xb}">${fmtBal(x.balance)}</span></td></tr>
       </tbody></table>
     </div>`;
   }
