@@ -9,15 +9,17 @@
     --bg:#f3f5f9; --card:#ffffff; --ink:#1b2333; --muted:#5d6779; --line:#dde2ea;
     --blue:#2f6bd8; --blue-soft:#e8f0fd; --good:#1e8a4c; --bad:#c4352b; --warn:#b7791f;
     --bar:#2f6bd8; --bar-pend:#b9c2d0; --plan:#1b2333; --grid:#e7ebf1;
+    --c-fab:#2f6bd8; --c-sav:#c2417a; --c-sb:#d07a12;
   }
   body.tv{
     --bg:#0e1420; --card:#161e2d; --ink:#eef2f8; --muted:#9aa6bb; --line:#2a3447;
     --blue:#5b93f5; --blue-soft:#1d2b45; --good:#3fbf74; --bad:#ff6b5e; --warn:#f0b445;
     --bar:#5b93f5; --bar-pend:#3a4559; --plan:#eef2f8; --grid:#253046;
+    --c-fab:#5b93f5; --c-sav:#e46a9f; --c-sb:#f0a040;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}
-  .wrap{max-width:1400px;margin:0 auto;padding:18px}
+  .wrap{max-width:1760px;margin:0 auto;padding:18px}
   header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
   header.top h1{margin:0;font-size:22px}
   header.top .sub{color:var(--muted);font-size:13px}
@@ -58,8 +60,21 @@
   .meter .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--plan)}
   .meterlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 
-  .main{display:grid;grid-template-columns:minmax(520px,1.1fr) 1fr;gap:14px}
-  @media(max-width:1400px){.main{grid-template-columns:1fr}}
+  .brands{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:1250px){.brands{grid-template-columns:1fr}}
+  .brand{padding:12px 14px;margin-bottom:0}
+  .brand table td,.brand table th{padding:4px 7px}
+  body:not(.tv) .brand td{font-size:13px}
+  .brand{min-width:0;overflow-x:auto}
+  .bhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .bhead h2{margin:0}
+  .bstat{font-size:12.5px;color:var(--muted)} .bstat b{color:var(--ink)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:0}
+  .bcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .bcards .kpi .v{font-size:24px}
+  label.bp input{width:180px}
+  .foot.board{margin-top:10px}
+  
   table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
   th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
   th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
@@ -88,7 +103,20 @@
   body.tv .kpi .v{font-size:46px}
   body.tv .kpi .s{font-size:15px}
   body.tv th{font-size:15px}
-  body.tv td{font-size:24px;padding:7px 12px}
+  body.tv td{font-size:19px}
+  body.tv .brand table td{padding:3px 7px}
+  body.tv .bcards .kpi .v{font-size:34px}
+  body.tv .bhead h2{font-size:22px} body.tv .bstat{font-size:16px}
+  body.tv .kpi{padding:8px 14px} body.tv .kpis,body.tv .bcards{margin-bottom:10px;gap:10px}
+  body.tv .meterCard{padding:8px 14px;margin-bottom:10px}
+  body.tv .meterCard .meterlbl{font-size:14px}
+  body.tv td{font-size:16px} body.tv th{font-size:12.5px}
+  body.tv .brand table td,body.tv .brand table th{padding:2px 7px}
+  body.tv .bchart{margin-bottom:4px}
+  body.tv .kpi .v{font-size:38px} body.tv .kpi .s{font-size:13px} body.tv .kpi .l{font-size:13px}
+  body.tv .bcards .kpi .v{font-size:28px}
+  body.tv .wrap{padding:14px 22px}
+  body.tv header.top{margin-bottom:8px}
   body.tv td input.plan{display:none}
   body.tv svg text{font-size:15px}
   body.tv .legend{font-size:15px}
@@ -149,11 +177,19 @@
 
     <div class="card">
       <h2>OrderDetailsReport</h2>
-      <p class="hint">Units = <b>Quantity</b> column (J) · hour = <b>Shipped</b> column (P) · only Warehouse (A) = <b>TIJ2</b>. The file name must start with <b>OrderDetailsReport</b>.</p>
+      <p class="hint">Units = <b>Quantity</b> column (J) · hour = <b>Shipped</b> column (P) · Brand (G) · only Warehouse (A) = <b>TIJ2</b>. The file name must start with <b>OrderDetailsReport</b>.</p>
       <div class="drop" id="drop"><b>Drag or click to upload</b>.xlsx · large files are read in parts</div>
       <input type="file" id="file" accept=".xlsx" hidden>
       <div class="progress" id="prog"><div></div></div>
       <div class="foot" id="fileState"></div>
+    </div>
+    <div class="card">
+      <h2>BacklogSummaryDetailedReport</h2>
+      <p class="hint">Sheet <b>BacklogDetails</b>. <b>Order ID</b> is matched against the OrderDetailsReport <b>Order #</b>: if <b>Order Type Classification</b> (Z) is <b>super_big_singles</b> or <b>super_bigs</b> the order counts as <b>Super Bigs</b>; otherwise it keeps its Brand. Also gives the pending <b>Order Lines</b> by brand. The file name must start with <b>BacklogSummaryDetailedReport</b>.</p>
+      <div class="drop" id="drop2"><b>Drag or click to upload</b>.xlsx · large files are read in parts</div>
+      <input type="file" id="file2" accept=".xlsx" hidden>
+      <div class="progress" id="prog2"><div></div></div>
+      <div class="foot" id="fileState2"></div>
       <div class="row" style="margin-top:12px">
         <span class="foot" style="margin:0">Processed data is saved in this browser: to update, just upload the file again.</span>
         <button id="btnClear">Clear saved data</button>
@@ -166,11 +202,13 @@
     <div class="card settings admin" id="planCard">
       <div class="row">
         <h2>Plan</h2>
-        <label>Plan per hour<input id="sPlan" type="number" min="0" step="1"></label>
+        <label>Plan per shift<input id="sPlan" type="number" min="0" step="1" title="Day goal (units to ship in the shift)"></label>
         <label>Start hour<select id="sStart"></select></label>
         <label>Shift hours<input id="sHours" type="number" min="1" max="24" step="1"></label>
         <label>Day<select id="sDate" title="Days found in the report's Shipped column"></select></label>
-        <button id="btnResetPlan" title="The plan for each hour can be edited directly in the table">Reset hourly changes</button>
+        <label class="bp">Fabletics /shift<input id="bpFabletics" type="number" min="0" step="1" data-brand="Fabletics"></label>
+        <label class="bp">Savage /shift<input id="bpSavage" type="number" min="0" step="1" data-brand="Savage"></label>
+        <label class="bp">Super Bigs /shift<input id="bpSuperBigs" type="number" min="0" step="1" data-brand="Super Bigs"></label>
       </div>
     </div>
     <div id="board"></div>
@@ -221,14 +259,16 @@ function textOf(xml){ let s='', m; const re=/<(?:\w+:)?t\b[^>]*>([\s\S]*?)<\/(?:
 function colIndex(letters){ let n=0; for(const ch of letters) n = n*26 + ch.charCodeAt(0)-64; return n-1; }
 function attrs(tag){ const o={}; let m; const re=/([\w:]+)="([^"]*)"/g; while((m=re.exec(tag))) o[m[1]]=m[2]; return o; }
 
-async function findFirstSheet(buf, ents){
+async function findSheet(buf, ents, wantName){
   try{
     const wb = await entryText(buf, ents['xl/workbook.xml']);
-    const sh = /<(?:\w+:)?sheet\b([^>]*)>/.exec(wb); const a = attrs(sh[1]);
-    const rid = a['r:id'] || Object.entries(a).find(([k])=>/:id$/.test(k))[1];
+    const sheets = []; let m; const sre = /<(?:\w+:)?sheet\b([^>]*)>/g;
+    while((m = sre.exec(wb))){ const a = attrs(m[1]); sheets.push({name: xmlUnescape(a.name || ''), rid: a['r:id'] || (Object.entries(a).find(([k])=>/:id$/.test(k))||[])[1]}); }
+    let pick = sheets[0];
+    if(wantName){ const f = sheets.find(x => x.name.trim().toLowerCase() === wantName.toLowerCase()); if(f) pick = f; }
     const rels = await entryText(buf, ents['xl/_rels/workbook.xml.rels']);
-    let m; const re=/<(?:\w+:)?Relationship\b([^>]*)>/g;
-    while((m=re.exec(rels))){ const r=attrs(m[1]); if(r.Id===rid){ let t=r.Target.replace(/^\//,''); if(!t.startsWith('xl/')) t='xl/'+t; if(ents[t]) return t; } }
+    const re=/<(?:\w+:)?Relationship\b([^>]*)>/g;
+    while((m=re.exec(rels))){ const r=attrs(m[1]); if(r.Id===pick.rid){ let t=r.Target.replace(/^\//,''); if(!t.startsWith('xl/')) t='xl/'+t; if(ents[t]) return t; } }
   }catch(e){}
   return Object.keys(ents).filter(n=>/^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
 }
@@ -255,23 +295,27 @@ function toParts(v){
 const pad2 = n => String(n).padStart(2,'0');
 const dkey = p => `${p.y}-${pad2(p.mo)}-${pad2(p.d)}`;
 
-// Lee el reporte y regresa {agg: {"YYYY-MM-DD|H": [unidades, segundoMaxDentroDeLaHora, lineas]}, ...}
-async function parseOrderDetails(buf, onProgress){
+// Generic streaming reader: calls onRow(values) for each data row, values keyed by the names in `want`.
+//   want: {key: ['header name', ...]}, defaults: {key: columnIndex} used when the header is not found.
+async function streamSheet(buf, {sheetName, want, defaults, onRow, onProgress}){
   const ents = zipEntries(buf);
-  const sheetPath = await findFirstSheet(buf, ents);
-  if(!sheetPath) throw new Error('Could not find the worksheet in the file.');
+  const sheetPath = await findSheet(buf, ents, sheetName);
+  if(!sheetPath) throw new Error('Could not find the worksheet' + (sheetName ? ' "' + sheetName + '"' : '') + ' in the file.');
   let sst = null;
   if(ents['xl/sharedStrings.xml']){
     const x = await entryText(buf, ents['xl/sharedStrings.xml']);
     sst = []; let m; const re=/<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g;
     while((m=re.exec(x))) sst.push(textOf(m[1]));
   }
-  let colQ = 9, colS = 15, colW = 0, headerFound = false, rowNum = 0;     // J, P y A por defecto
-  const agg = {}; let lines = 0, shippedLines = 0, units = 0, noShip = 0, otherWh = 0;
+  const col = Object.assign({}, defaults); const names = {};
+  for(const k in want) for(const n of want[k]) names[n.toLowerCase()] = k;
+  let headerFound = false, rowNum = 0;
+  let idxMap = null;
+  const buildMap = () => { idxMap = {}; for(const k in col) idxMap[col[k]] = k; };
+  buildMap();
   const rowRe = /<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
   const cellRe = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
   const vRe = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/;
-
   function cellValue(at, inner){
     const t = (/\bt="(\w+)"/.exec(at)||[])[1];
     if(!inner) return null;
@@ -288,42 +332,25 @@ async function parseOrderDetails(buf, onProgress){
     while((rm = rowRe.exec(text))){
       rowNum++;
       const body = rm[1]; if(!body) continue;
-      let cm, idx = -1, q = null, sh = null, wh = null; cellRe.lastIndex = 0;
+      let cm, idx = -1; cellRe.lastIndex = 0;
       const check = !headerFound && rowNum <= 25;
+      const vals = {}; let hits = 0;
       while((cm = cellRe.exec(body))){
         const at = cm[1]; const r = /\br="([A-Z]+)\d+"/.exec(at);
         idx = r ? colIndex(r[1]) : idx + 1;
         if(check){
           const v = cellValue(at, cm[2]);
-          if(typeof v === 'string'){
-            const k = v.trim().toLowerCase();
-            if(k === 'quantity'){ colQ = idx; headerFound = true; }
-            else if(k === 'shipped'){ colS = idx; headerFound = true; }
-            else if(k === 'warehouse'){ colW = idx; }
-          }
+          if(typeof v === 'string'){ const k = names[v.replace(/\s+/g,' ').trim().toLowerCase()]; if(k){ col[k] = idx; hits++; } }
           continue;
         }
-        if(idx === colQ) q = cellValue(at, cm[2]);
-        else if(idx === colS) sh = cellValue(at, cm[2]);
-        else if(idx === colW) wh = cellValue(at, cm[2]);
+        const k = idxMap[idx]; if(k) vals[k] = cellValue(at, cm[2]);
       }
-      if(check) continue;
-      let qn = typeof q === 'number' ? q : parseFloat(String(q ?? '').replace(/,/g,''));
-      if(!isFinite(qn)) continue;
-      if(String(wh ?? '').trim().toUpperCase() !== WAREHOUSE){ otherWh++; continue; }
-      lines++;
-      const p = toParts(sh);
-      if(!p){ noShip++; continue; }
-      const key = dkey(p) + '|' + p.h;
-      const a = agg[key] || (agg[key] = [0,0,0]);
-      a[0] += qn; a[2]++; const sec = p.mi*60 + p.s; if(sec > a[1]) a[1] = sec;
-      shippedLines++; units += qn;
+      if(check){ if(hits >= 2){ headerFound = true; buildMap(); } continue; }
+      onRow(vals);
     }
   }
-  const total = ents[sheetPath].csize;   // aprox.: el XML suele pesar ~10x lo comprimido
-  const src = entryStream(buf, ents[sheetPath]);
-  const reader = src.getReader(); const dec = new TextDecoder(); let carry = '';
-  let approxRatio = 10; let outBytes = 0;
+  const total = ents[sheetPath].csize;   // approx.: the XML is usually ~10x the compressed size
+  const reader = entryStream(buf, ents[sheetPath]).getReader(); const dec = new TextDecoder(); let carry = '', outBytes = 0;
   while(true){
     const {value, done} = await reader.read();
     if(done) break;
@@ -331,12 +358,73 @@ async function parseOrderDetails(buf, onProgress){
     carry += dec.decode(value, {stream:true});
     const cut = lastRowEnd(carry);
     if(cut > 0){ processRows(carry.slice(0, cut)); carry = carry.slice(cut); }
-    if(onProgress) onProgress(Math.min(0.99, outBytes / (total * approxRatio)));
+    if(onProgress) onProgress(Math.min(0.99, outBytes / (total * 10)));
   }
   carry += dec.decode();
   processRows(carry);
   if(onProgress) onProgress(1);
-  return {agg, lines, shippedLines, noShip, units, headerFound, otherWh};
+  return {headerFound};
+}
+
+const BRANDS = ['Fabletics', 'Savage', 'Super Bigs'];
+const SUPER_BIG_TYPES = ['super_big_singles', 'super_bigs'];
+function brandOf(v){
+  const s = String(v ?? '').toLowerCase();
+  if(s.includes('savage')) return 'Savage';
+  if(s.includes('fabletics') || s.includes('yitty')) return 'Fabletics';   // Yitty counts as Fabletics
+  return 'Other';
+}
+const orderKey = v => v == null ? '' : String(v).trim().replace(/\.0+$/,'');
+
+// OrderDetailsReport → shipped units per order and hour
+//   result.keys = ["YYYY-MM-DD|H", ...]; result.rows = [[order, brand, keyIndex, units, maxSecInHour, lines], ...]
+async function parseOrderDetails(buf, onProgress){
+  const map = new Map(), keys = [], keyIdx = {};
+  let lines = 0, shippedLines = 0, units = 0, noShip = 0, otherWh = 0, otherBrand = 0;
+  const res = await streamSheet(buf, {
+    want: {qty:['Quantity'], shipped:['Shipped'], wh:['Warehouse'], order:['Order #','Order#','Order'], brand:['Brand']},
+    defaults: {qty:9, shipped:15, wh:0, order:1, brand:6},
+    onProgress,
+    onRow(v){
+      const q = v.qty; const qn = typeof q === 'number' ? q : parseFloat(String(q ?? '').replace(/,/g,''));
+      if(!isFinite(qn)) return;
+      if(String(v.wh ?? '').trim().toUpperCase() !== WAREHOUSE){ otherWh++; return; }
+      lines++;
+      const p = toParts(v.shipped);
+      if(!p){ noShip++; return; }
+      const key = dkey(p) + '|' + p.h;
+      let ki = keyIdx[key]; if(ki === undefined){ ki = keyIdx[key] = keys.length; keys.push(key); }
+      const o = orderKey(v.order), br = brandOf(v.brand); if(br === 'Other') otherBrand++;
+      const mk = o + '|' + ki;
+      let r = map.get(mk); if(!r){ r = [o, br, ki, 0, 0, 0]; map.set(mk, r); }
+      r[3] += qn; r[5]++; const sec = p.mi*60 + p.s; if(sec > r[4]) r[4] = sec;
+      shippedLines++; units += qn;
+    }
+  });
+  return {keys, rows: [...map.values()], lines, shippedLines, noShip, units, otherWh, otherBrand, headerFound: res.headerFound};
+}
+
+// BacklogSummaryDetailedReport (sheet BacklogDetails) → pending Order Lines by brand + Super Bigs order IDs
+async function parseBacklog(buf, onProgress){
+  const pending = {Fabletics:0, Savage:0, 'Super Bigs':0, Other:0}; const sb = []; let orders = 0, otherFc = 0;
+  const res = await streamSheet(buf, {
+    sheetName: 'BacklogDetails',
+    want: {order:['Order ID'], company:['Company'], otc:['Order Type Classification'], lines:['Order Lines'], fc:['FC Country']},
+    defaults: {order:4, company:1, otc:25, lines:16, fc:0},
+    onProgress,
+    onRow(v){
+      const o = orderKey(v.order); if(!o) return;
+      if(v.fc != null && String(v.fc).trim() !== '' && String(v.fc).trim().toUpperCase() !== WAREHOUSE){ otherFc++; return; }
+      orders++;
+      const isSB = SUPER_BIG_TYPES.includes(String(v.otc ?? '').trim().toLowerCase());
+      const br = isSB ? 'Super Bigs' : brandOf(v.company);
+      const n = typeof v.lines === 'number' ? v.lines : parseFloat(String(v.lines ?? '').replace(/,/g,'')) || 0;
+      pending[br] += n;
+      if(isSB) sb.push(o);
+    }
+  });
+  if(!orders) throw new Error('No orders found in the BacklogDetails sheet.');
+  return {pending, sb, orders, otherFc, headerFound: res.headerFound};
 }
 function lastRowEnd(s){
   const a = s.lastIndexOf('</row>'); const b = s.search(/<\/\w+:row>(?![\s\S]*<\/\w+:row>)/);
@@ -368,10 +456,12 @@ function autoShiftDate(agg, S, N, now){
   return best.dk;
 }
 
-function computeBoard(data, st, now){
-  const agg = data.agg || {};
-  const S = +st.startHour, N = +st.hours, P = +st.planPerHour, ov = st.overrides || {};
-  const shiftDate = st.date && st.date !== 'auto' ? st.date : autoShiftDate(agg, S, N, now);
+function computeBoard(data, st, now, opts){
+  opts = opts || {};
+  const agg = opts.agg || data.agg || {};
+  const S = +st.startHour, N = +st.hours;
+  const P = opts.plan != null ? +opts.plan : +st.planPerHour, ov = opts.plan != null ? {} : (st.overrides || {});
+  const shiftDate = opts.shiftDate || (st.date && st.date !== 'auto' ? st.date : autoShiftDate(agg, S, N, now));
   const wStart = localDate(shiftDate, S).getTime(), wEnd = wStart + N*3600e3;
   // hora del reporte: fecha del archivo (descarga) si existe; nunca después de "ahora"
   let lastShip = 0; const rows = [];
@@ -384,6 +474,7 @@ function computeBoard(data, st, now){
   }
   let R = data.reportTime ? Math.min(now.getTime(), data.reportTime) : Math.min(now.getTime(), lastShip || now.getTime());
   if(data.reportTime && data.reportTime < wStart) R = Math.min(now.getTime(), Math.max(lastShip, data.reportTime));
+  if(opts.R) R = opts.R;
   let planShift=0, actualShift=0, planToDate=0, actualToDate=0, cumP=0, cumA=0, cumB=0;
   for(const r of rows){
     planShift += r.plan;
@@ -416,12 +507,13 @@ function computeBoard(data, st, now){
 
 // ---------- Estado y almacenamiento ----------
 const LS = {
-  data:'shipHora.data', settings:'shipHora.settings', token:'shipHora.ghToken', cfg:'shipHora.ghCfg'
+  data:'shipHora.data', settings:'shipHora.settings', token:'shipHora.ghToken', cfg:'shipHora.ghCfg',
+  orders:'shipHora.orders', backlog:'shipHora.backlog', sb:'shipHora.superBigIds'
 };
-const DEFAULT_SETTINGS = {planPerHour:16667, startHour:6, hours:12, date:'auto', overrides:{}};
+const DEFAULT_SETTINGS = {planShift:200000, planPerHour:200000/12, planVersion:2, startHour:6, hours:12, date:'auto', overrides:{}, brandPlan:{Fabletics:'', Savage:'', 'Super Bigs':''}};
 const DEFAULT_CFG = {repo:'mmendieta94/HEATMAP', branch:'main', path:'data/ship_por_hora.json'};
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 const params = new URLSearchParams(location.search);
@@ -429,9 +521,74 @@ let cfg = Object.assign({}, DEFAULT_CFG, lsGet(LS.cfg, {}));
 if(params.get('repo')) cfg.repo = params.get('repo');
 if(params.get('path')) cfg.path = params.get('path');
 if(params.get('branch')) cfg.branch = params.get('branch');
-let settings = Object.assign({}, DEFAULT_SETTINGS, lsGet(LS.settings, {}));
-let data = lsGet(LS.data, null);       // {v, agg, fileName, reportTime, loadedAt, stats}
-if(data && data.v !== 2) data = null; // older format (no warehouse filter): reload the report
+let settings = normSettings(lsGet(LS.settings, {}));
+let data = lsGet(LS.data, null);       // derived: {v:3, agg, aggB, fileName, reportTime, loadedAt, backlog}
+if(data && data.v !== 3) data = null;  // older format: reload the reports
+let ordersData = lsGet(LS.orders, null);    // {fileName, reportTime, loadedAt, keys, rows}
+let backlogData = lsGet(LS.backlog, null);  // {fileName, reportTime, loadedAt, pending, orders}
+function normSettings(x){
+  const st = Object.assign({}, DEFAULT_SETTINGS, x || {});
+  st.brandPlan = Object.assign({}, DEFAULT_SETTINGS.brandPlan, st.brandPlan || {});
+  st.overrides = {};                    // hourly overrides are no longer used
+  if(st.planVersion !== 2){              // older settings were per hour: convert to per shift
+    if(x && x.planPerHour && !x.planShift) st.planShift = Math.round(x.planPerHour * (+st.hours || 12));
+    for(const b in st.brandPlan) if(st.brandPlan[b] !== '' && st.brandPlan[b] != null) st.brandPlan[b] = Math.round(+st.brandPlan[b] * (+st.hours || 12));
+    st.planVersion = 2;
+  }
+  st.planPerHour = (+st.planShift || 0) / (+st.hours || 12);   // per hour = goal of the shift / shift hours
+  return st;
+}
+
+// Super Bigs order IDs are kept for 3 days and merged across backlog uploads:
+// once an order ships it leaves the backlog, but it must still count as Super Bigs.
+function superBigSet(){
+  const st = lsGet(LS.sb, {}); const set = new Set();
+  for(const d in st) for(const id of st[d]) set.add(id);
+  return set;
+}
+function addSuperBigs(ids){
+  const st = lsGet(LS.sb, {}); const today = nowKey(new Date());
+  const merged = new Set(st[today] || []); for(const id of ids) merged.add(id);
+  st[today] = [...merged];
+  const cutoff = addDaysKey(today, -2);
+  for(const d of Object.keys(st)) if(d < cutoff) delete st[d];
+  return lsSet(LS.sb, st);
+}
+function addAgg(t, key, u, sec, lines){ const a = t[key] || (t[key] = [0,0,0]); a[0] += u; a[2] += lines; if(sec > a[1]) a[1] = sec; }
+// Builds the dashboard data from the stored OrderDetailsReport + Super Bigs IDs + backlog
+function derive(){
+  if(!ordersData){ data = null; lsDel(LS.data); return; }
+  const sb = superBigSet(); const agg = {}, aggB = {Fabletics:{}, Savage:{}, 'Super Bigs':{}};
+  for(const r of ordersData.rows){
+    const key = ordersData.keys[r[2]]; const br = sb.has(r[0]) ? 'Super Bigs' : r[1];
+    addAgg(agg, key, r[3], r[4], r[5]);
+    if(aggB[br]) addAgg(aggB[br], key, r[3], r[4], r[5]);
+  }
+  data = {v:3, agg, aggB, fileName: ordersData.fileName, reportTime: ordersData.reportTime,
+          loadedAt: Math.max(ordersData.loadedAt || 0, backlogData ? backlogData.loadedAt || 0 : 0),
+          backlog: backlogData ? {fileName: backlogData.fileName, reportTime: backlogData.reportTime, loadedAt: backlogData.loadedAt, pending: backlogData.pending} : null};
+  lsSet(LS.data, data);
+}
+// Share of the backlog (pending Order Lines) for each brand
+function backlogShare(brand){
+  if(!(data && data.backlog && data.backlog.pending)) return null;
+  const p = data.backlog.pending; const t = BRANDS.reduce((s,b)=>s+(p[b]||0),0);
+  return t > 0 ? (p[brand]||0)/t : null;
+}
+// Plan for a brand: the typed shift goal, or the shift goal split by the backlog mix. Returns per shift, per hour and %.
+function brandPlan(brand){
+  const H = +settings.hours || 12, v = settings.brandPlan[brand];
+  if(v !== '' && v != null && isFinite(+v)){
+    const shift = Math.max(0, +v);
+    return {shift, value: shift / H, pct: settings.planShift > 0 ? shift / settings.planShift : null, auto: false};
+  }
+  let w = backlogShare(brand);
+  if(w == null && data && data.aggB){ const t = BRANDS.map(b => Object.values(data.aggB[b]||{}).reduce((s,a)=>s+a[0],0)); const sum = t.reduce((a,b)=>a+b,0); if(sum > 0) w = t[BRANDS.indexOf(brand)]/sum; }
+  if(w == null) w = 1/BRANDS.length;
+  const shift = settings.planShift * w;
+  return {shift, value: shift / H, pct: w, auto: true};
+}
+const fmtPct = x => x == null ? '—' : (x*100).toFixed(1) + '%';
 let token = (()=>{ try{ return localStorage.getItem(LS.token) || ''; }catch(e){ return ''; } })();
 let ghInfo = {checked:null, published:null, msg:'', err:false};
 
@@ -465,58 +622,56 @@ function render(){
   const pctCls = b.pct == null ? '' : (b.pct >= 1 ? 'pos' : 'neg');
   const fillPct = Math.min(100, b.actualShift / b.planShift * 100);
   const markPct = Math.min(100, b.planToDate / b.planShift * 100);
+  const bl = data.backlog;
   let html = `
   <div class="kpis">
-    <div class="kpi"><div class="l">Shift plan</div><div class="v">${fmt(b.planShift)}</div><div class="s">${settings.hours} h × ${fmt(settings.planPerHour)}</div></div>
+    <div class="kpi"><div class="l">Shift plan</div><div class="v">${fmt(b.planShift)}</div><div class="s">Day goal · ${fmt(settings.planPerHour)}/h over ${settings.hours} h</div></div>
     <div class="kpi"><div class="l">Ship Actual</div><div class="v">${fmt(b.actualShift)}</div><div class="s">${fmt(b.actualShift/b.planShift*100)}% of shift plan</div></div>
     <div class="kpi"><div class="l">Plan to date</div><div class="v">${fmt(b.planToDate)}</div><div class="s">as of ${fmtTime(b.R)}</div></div>
     <div class="kpi"><div class="l">Balance</div><div class="v ${balCls}">${b.balance<0?'▼ ':'▲ '}${fmtBal(b.balance)}</div><div class="s">${b.balance<0?'Below plan':'Above plan'}</div></div>
     <div class="kpi"><div class="l">Attainment</div><div class="v ${pctCls}">${b.pct==null?'—':fmt(b.pct*100)+'%'}</div><div class="s">actual vs plan to date</div></div>
     <div class="kpi"><div class="l">Required rate</div><div class="v">${b.needRate==null?(b.remaining<=0?'✓':'—'):fmt(b.needRate)}</div><div class="s">${b.remaining<=0?'Shift goal met':`u/h to finish · ${fmt(b.remaining)} remaining`}</div></div>
   </div>
-  <div class="card">
+  <div class="bcards">
+    ${BRANDS.map(br => `<div class="kpi bk"><div class="l"><i class="dot" style="background:${BRAND_COLOR[br]}"></i>${br} · pending order lines${backlogShare(br) != null ? ' · ' + fmtPct(backlogShare(br)) + ' of backlog' : ''}</div>
+      <div class="v">${bl ? fmt(bl.pending[br]) : '—'}</div>
+      <div class="s">${bl ? 'Backlog as of ' + fmtDT(bl.reportTime || bl.loadedAt) : 'Upload BacklogSummaryDetailedReport'}</div></div>`).join('')}
+  </div>
+  <div class="card meterCard">
     <div class="meterlbl"><span>Shift progress: <b>${fmt(b.actualShift)}</b> of ${fmt(b.planShift)}</span><span>Projected at close: <b>${b.projection==null?'—':fmt(b.projection)}</b></span></div>
     <div class="meter" title="Line = plan to date"><div class="fill" style="width:${fillPct}%"></div><div class="mark" style="left:calc(${markPct}% - 1px)"></div></div>
     <div class="meterlbl"><span>0</span><span>Vertical line = plan to date (${fmt(b.planToDate)})</span><span>${fmt(b.planShift)}</span></div>
   </div>
-  <div class="main">
-    <div class="card" style="overflow:auto">
-      <table>
-        <thead><tr><th>Time</th><th>Ship Plan</th><th>Ship Actual</th><th>Balance</th><th>Ship Balance</th></tr></thead>
-        <tbody>`;
-  for(const r of b.rows){
-    const cls = r.status === 'current' ? 'cur' : (r.status === 'pending' ? 'pend' : '');
-    const bal = r.status === 'pending' ? '' : `<span class="${r.balance<0?'neg':'pos'}"><span class="ic">${r.balance<0?'▼':'▲'}</span>${fmtBal(r.balance)}</span>`;
-    const cbal = r.status === 'pending' ? '' : `<span class="${r.cumBalance<0?'neg':'pos'}">${fmtBal(r.cumBalance)}</span>`;
-    const tag = r.status === 'current' ? `<span class="tag">in progress · ${Math.round(r.frac*60)} min</span>` : '';
-    const planCell = document.body.classList.contains('tv')
-      ? fmt(r.plan)
-      : `<input class="plan" type="number" data-h="${r.hod}" value="${r.plan}" title="Plan for this hour">`;
-    html += `<tr class="${cls}"><td>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}${tag}</td><td>${planCell}</td>
-      <td>${r.status==='pending' ? '' : fmt(r.actual)}</td><td>${cbal}</td><td>${bal}</td></tr>`;
+  <div class="brands">`;
+  for(const br of BRANDS){
+    const bp = brandPlan(br);
+    const x = computeBoard(data, settings, now, {agg: (data.aggB||{})[br] || {}, plan: bp.value, shiftDate: b.shiftDate, R: b.R});
+    const xb = x.balance < 0 ? 'neg' : 'pos';
+    html += `<div class="card brand">
+      <div class="bhead"><h2><i class="dot" style="background:${BRAND_COLOR[br]}"></i>${br}</h2>
+        <span class="bstat">Plan <b>${fmt(bp.shift)}</b>/shift · <b>${fmt(bp.value)}</b>/h · ${fmtPct(bp.pct)}${bp.auto ? ' <small>(backlog)</small>' : ''} · Shipped <b>${fmt(x.actualShift)}</b> · <span class="${xb}">${x.balance<0?'▼':'▲'} ${fmtBal(x.balance)}</span></span></div>
+      <div class="bchart">${chartSVG(x, BRAND_COLOR[br])}</div>
+      <table><thead><tr><th>Time</th><th>Ship Plan</th><th>Ship Actual</th><th>Balance</th><th>Ship Balance</th></tr></thead><tbody>`;
+    for(const r of x.rows){
+      const cls = r.status === 'current' ? 'cur' : (r.status === 'pending' ? 'pend' : '');
+      const bal = r.status === 'pending' ? '' : `<span class="${r.balance<0?'neg':'pos'}"><span class="ic">${r.balance<0?'▼':'▲'}</span>${fmtBal(r.balance)}</span>`;
+      const cbal = r.status === 'pending' ? '' : `<span class="${r.cumBalance<0?'neg':'pos'}">${fmtBal(r.cumBalance)}</span>`;
+      html += `<tr class="${cls}"><td>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}</td><td>${fmt(r.plan)}</td>
+        <td>${r.status==='pending' ? '' : fmt(r.actual)}</td><td>${cbal}</td><td>${bal}</td></tr>`;
+    }
+    html += `<tr class="tot"><td>Total</td><td>${fmt(x.planShift)}</td><td>${fmt(x.actualShift)}</td><td></td><td><span class="${xb}">${fmtBal(x.balance)}</span></td></tr>
+      </tbody></table>
+    </div>`;
   }
-  html += `<tr class="tot"><td>Total</td><td>${fmt(b.planShift)}</td><td>${fmt(b.actualShift)}</td><td></td><td><span class="${balCls}">${fmtBal(b.balance)}</span></td></tr>
-        </tbody></table>
-      <div class="foot">${data.fileName ? 'File: <b>'+esc(data.fileName)+'</b> · ' : ''}loaded ${data.loadedAt ? fmtDT(data.loadedAt) : ''} · Warehouse TIJ2 only. The in-progress hour is compared against the plan prorated by elapsed minutes.</div>
-    </div>
-    <div class="card">
-      <h2>Units shipped by hour</h2>
-      <div class="legend"><span><i style="background:var(--bar)"></i>Ship Actual</span><span><i class="line"></i>Ship Plan</span></div>
-      ${chartSVG(b)}
-    </div>
-  </div>`;
+  html += `</div>
+  <div class="foot">${data.fileName ? 'File: <b>'+esc(data.fileName)+'</b>' : ''}${bl && bl.fileName ? ' · Backlog: <b>'+esc(bl.fileName)+'</b>' : ''} · Warehouse TIJ2 only · Yitty counts as Fabletics · Super Bigs = backlog Order Type Classification super_bigs / super_big_singles. The in-progress hour (${b.rows.find(r=>r.status==='current') ? 'shaded' : 'none'}) is compared against the plan prorated by elapsed minutes.</div>`;
   board.innerHTML = html;
-  board.querySelectorAll('input.plan').forEach(inp => inp.addEventListener('change', e => {
-    const h = e.target.dataset.h, v = e.target.value.trim();
-    settings.overrides = settings.overrides || {};
-    if(v === '' || +v === +settings.planPerHour) delete settings.overrides[h]; else settings.overrides[h] = Math.max(0, Math.round(+v));
-    saveSettings();
-  }));
   bindTips();
 }
 
-function chartSVG(b){
-  const W = 760, H = 380, ml = 58, mr = 12, mt = 14, mb = 34;
+const BRAND_COLOR = {Fabletics:'var(--c-fab)', Savage:'var(--c-sav)', 'Super Bigs':'var(--c-sb)'};
+function chartSVG(b, color){
+  const W = 600, H = 230, ml = 46, mr = 8, mt = 10, mb = 26;
   const iw = W - ml - mr, ih = H - mt - mb;
   const maxV = Math.max(1, ...b.rows.map(r => Math.max(r.actual, r.plan))) * 1.12;
   const step = niceStep(maxV / 5); const top = Math.ceil(maxV / step) * step;
@@ -529,13 +684,13 @@ function chartSVG(b){
   }
   b.rows.forEach((r, i) => {
     const x = ml + i*bw + (bw - barW)/2;
-    if(r.actual > 0){
+    if(r.actual > 0 && r.status !== 'pending'){
       const h = Math.max(2, y(0) - y(r.actual)); const yy = y(0) - h; const rad = Math.min(4, barW/2, h);
-      const fill = r.status === 'pending' ? 'var(--bar-pend)' : 'var(--bar)';
+      const fill = color || 'var(--bar)';
       s += `<path d="M${x},${y(0)} V${yy+rad} Q${x},${yy} ${x+rad},${yy} H${x+barW-rad} Q${x+barW},${yy} ${x+barW},${yy+rad} V${y(0)} Z" fill="${fill}" ${r.status==='current'?'fill-opacity="0.75"':''}/>`;
     }
     s += `<line x1="${ml+i*bw+2}" x2="${ml+(i+1)*bw-2}" y1="${y(r.plan)}" y2="${y(r.plan)}" stroke="var(--plan)" stroke-width="2" stroke-dasharray="5 4"/>`;
-    s += `<text x="${ml+i*bw+bw/2}" y="${H-12}" text-anchor="middle">${pad2(r.hod)}</text>`;
+    s += `<text x="${ml+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${pad2(r.hod)}</text>`;
     const st = r.status==='pending' ? 'Not reached yet' : (r.status==='current' ? `In progress (${Math.round(r.frac*60)} min)` : 'Closed');
     const tip = `<b>${hourLbl(r.hod)}–${hourLbl((r.hod+1)%24)}</b> · ${st}${r.status!=='pending'?'<br>Ship Actual: '+fmt(r.actual):''}<br>Ship Plan: ${fmt(r.plan)}${r.status!=='pending'?'<br>Balance: '+fmtBal(r.balance):''}`;
     s += `<rect class="hit" x="${ml+i*bw}" y="${mt}" width="${bw}" height="${ih}" fill="transparent" data-tip="${esc(tip)}"/>`;
@@ -564,32 +719,57 @@ function fillDateSelect(){
   }
   sel.value = want.includes(settings.date) ? settings.date : 'auto';
 }
+function syncBrandPlanUI(){
+  document.querySelectorAll('input[data-brand]').forEach(inp => {
+    const br = inp.dataset.brand; inp.value = settings.brandPlan[br] ?? '';
+    const bpv = brandPlan(br); inp.placeholder = 'auto ' + fmt(bpv.shift) + ' (' + fmtPct(bpv.pct) + ')';
+    inp.title = 'Shift goal for this brand. Leave empty to split the Plan per shift by the backlog mix (% of pending order lines)';
+  });
+}
 function syncSettingsUI(){
-  document.getElementById('sPlan').value = settings.planPerHour;
+  syncBrandPlanUI();
+  document.getElementById('sPlan').value = settings.planShift;
   document.getElementById('sStart').value = String(settings.startHour);
   document.getElementById('sHours').value = settings.hours;
   fillDateSelect();
 }
 
 // ---------- Carga de archivo ----------
-async function handleFile(f){
-  const st = document.getElementById('fileState'), prog = document.getElementById('prog'), bar = prog.firstElementChild;
-  if(!/^OrderDetailsReport/i.test(f.name)){ st.innerHTML = `<span class="err">The file name must start with "OrderDetailsReport". Received: ${esc(f.name)}</span>`; return; }
+const FILES = {
+  orders: {prefix:'OrderDetailsReport', drop:'drop', input:'file', prog:'prog', state:'fileState'},
+  backlog:{prefix:'BacklogSummaryDetailedReport', drop:'drop2', input:'file2', prog:'prog2', state:'fileState2'}
+};
+async function handleFile(f, kind){
+  const F = FILES[kind];
+  const st = document.getElementById(F.state), prog = document.getElementById(F.prog), bar = prog.firstElementChild;
+  if(!f.name.toLowerCase().startsWith(F.prefix.toLowerCase())){ st.innerHTML = `<span class="err">The file name must start with "${F.prefix}". Received: ${esc(f.name)}</span>`; return; }
   if(typeof DecompressionStream === 'undefined'){ st.innerHTML = '<span class="err">This browser cannot read the file. Use an up-to-date Chrome or Edge.</span>'; return; }
   st.textContent = 'Reading ' + f.name + '…'; prog.style.display = 'block'; bar.style.width = '0%';
   const t0 = performance.now();
   try{
     const buf = await f.arrayBuffer();
-    const res = await parseOrderDetails(buf, p => bar.style.width = (p*100).toFixed(0) + '%');
-    if(!res.shippedLines) throw new Error('No TIJ2 lines with a "Shipped" date were found.');
-    data = {v: 2, agg: res.agg, fileName: f.name, reportTime: f.lastModified || null, loadedAt: Date.now(),
-            stats: {lines: res.lines, shipped: res.shippedLines, units: res.units, headerFound: res.headerFound}};
-    lsSet(LS.data, data);
-    st.innerHTML = `<span class="ok">✓ ${esc(f.name)}</span> · ${fmt(res.shippedLines)} TIJ2 shipped lines · ${fmt(res.units)} units in the report · ${fmt(res.otherWh)} lines from other warehouses ignored · ${((performance.now()-t0)/1000).toFixed(1)} s` +
-      (res.headerFound ? '' : ' · <span class="err">headers not found, used columns A, J and P</span>');
-    render();
-    if(token) publish();
-    setTimeout(() => showView('tv'), 900);
+    const onP = p => bar.style.width = (p*100).toFixed(0) + '%';
+    const secs = () => ((performance.now()-t0)/1000).toFixed(1) + ' s';
+    let saved = true;
+    if(kind === 'orders'){
+      const res = await parseOrderDetails(buf, onP);
+      if(!res.shippedLines) throw new Error('No TIJ2 lines with a "Shipped" date were found.');
+      ordersData = {fileName: f.name, reportTime: f.lastModified || null, loadedAt: Date.now(), keys: res.keys, rows: res.rows};
+      saved = lsSet(LS.orders, ordersData);
+      st.innerHTML = `<span class="ok">✓ ${esc(f.name)}</span> · ${fmt(res.shippedLines)} TIJ2 shipped lines · ${fmt(res.units)} units · ${fmt(res.otherWh)} lines from other warehouses ignored` +
+        (res.otherBrand ? ` · <span class="err">${fmt(res.otherBrand)} lines with an unknown Brand (only in totals)</span>` : '') + ` · ${secs()}` +
+        (res.headerFound ? '' : ' · <span class="err">headers not found, used default columns</span>');
+    }else{
+      const res = await parseBacklog(buf, onP);
+      backlogData = {fileName: f.name, reportTime: f.lastModified || null, loadedAt: Date.now(), pending: res.pending, orders: res.orders};
+      saved = lsSet(LS.backlog, backlogData) && addSuperBigs(res.sb);
+      st.innerHTML = `<span class="ok">✓ ${esc(f.name)}</span> · ${fmt(res.orders)} orders · pending order lines: Fabletics ${fmt(res.pending.Fabletics)} · Savage ${fmt(res.pending.Savage)} · Super Bigs ${fmt(res.pending['Super Bigs'])} · ${fmt(res.sb.length)} Super Bigs orders · ${secs()}` +
+        (ordersData ? '' : ' · <span class="err">now upload the OrderDetailsReport</span>');
+    }
+    if(!saved) st.innerHTML += ' · <span class="err">browser storage is full: it works now but will not be remembered after closing</span>';
+    derive(); syncBrandPlanUI(); render();
+    if(token && data) publish();
+    if(data) setTimeout(() => showView('tv'), 1200);
   }catch(e){
     st.innerHTML = `<span class="err">Error: ${esc(e.message || e)}</span>`;
   }finally{ setTimeout(()=> prog.style.display = 'none', 600); }
@@ -599,9 +779,8 @@ async function handleFile(f){
 function b64utf8(str){ const bytes = new TextEncoder().encode(str); let bin = ''; for(let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(bin); }
 const apiUrl = () => `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
 function payload(){
-  return {kind:'ship-por-hora', v:2, publishedAt: Date.now(), fileName: data.fileName, reportTime: data.reportTime, loadedAt: data.loadedAt,
-          settings: {planPerHour: settings.planPerHour, startHour: settings.startHour, hours: settings.hours, date: settings.date, overrides: settings.overrides||{}},
-          agg: data.agg};
+  return Object.assign({}, data, {kind:'ship-por-hora', v:3, publishedAt: Date.now(), fromGitHub: undefined, publishedFrom: undefined,
+          settings: {planShift: settings.planShift, planVersion: 2, planPerHour: settings.planPerHour, startHour: settings.startHour, hours: settings.hours, date: settings.date, brandPlan: settings.brandPlan}});
 }
 let publishing = false, pubTimer = null;
 async function publish(){
@@ -654,14 +833,14 @@ async function readGitHub(force){
   }
   if(!j) j = await tryJson(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${cfg.path}?t=${Date.now()}`);
   ghInfo.checked = Date.now();
-  if(j && j.v !== 2){ setGh('Data on GitHub is from an older version · upload the report again', true); return false; }
+  if(j && j.v !== 3){ setGh('Data on GitHub is from an older version · upload the report again', true); return false; }
   if(!j){ setGh('Could not read from GitHub' + (err ? ' · ' + err : ''), true); return false; }
   ghInfo.published = j.publishedAt;
   const newer = !data || !data.loadedAt || (j.loadedAt || 0) > (data.loadedAt || 0) ||
                 (data.fromGitHub && (j.publishedAt||0) > (data.publishedAt||0));
   if(force || newer){
-    data = {v: 2, agg: j.agg, fileName: j.fileName, reportTime: j.reportTime, loadedAt: j.loadedAt, publishedAt: j.publishedAt, fromGitHub: true};
-    settings = Object.assign({}, DEFAULT_SETTINGS, j.settings || {});
+    data = {v: 3, agg: j.agg, aggB: j.aggB, backlog: j.backlog, fileName: j.fileName, reportTime: j.reportTime, loadedAt: j.loadedAt, publishedAt: j.publishedAt, fromGitHub: true};
+    settings = normSettings(j.settings);
     lsSet(LS.data, data); lsSet(LS.settings, settings); syncSettingsUI();
     setGh('data updated');
   }else setGh('no changes');
@@ -692,26 +871,32 @@ function showView(v){
 }
 
 // ---------- Eventos ----------
-function saveSettings(){ lsSet(LS.settings, settings); render(); schedulePublish(); }
+function saveSettings(){ lsSet(LS.settings, settings); syncBrandPlanUI(); render(); schedulePublish(); }
 (function init(){
   document.querySelectorAll('.tabs .tab').forEach(t => t.onclick = () => showView(t.dataset.view));
   showView(lsGet('shipHora.view', 'tv'));
   const sStart = document.getElementById('sStart');
   for(let h=0; h<24; h++) sStart.insertAdjacentHTML('beforeend', `<option value="${h}">${hourLbl(h)}</option>`);
   syncSettingsUI(); syncTokenUI();
-  document.getElementById('sPlan').addEventListener('change', e => { settings.planPerHour = Math.max(0, Math.round(+e.target.value || 0)); saveSettings(); });
+  document.getElementById('sPlan').addEventListener('change', e => { settings.planShift = Math.max(0, Math.round(+e.target.value || 0)); settings.planPerHour = settings.planShift / settings.hours; saveSettings(); });
   sStart.addEventListener('change', e => { settings.startHour = +e.target.value; saveSettings(); });
-  document.getElementById('sHours').addEventListener('change', e => { settings.hours = Math.min(24, Math.max(1, Math.round(+e.target.value || 12))); e.target.value = settings.hours; saveSettings(); });
+  document.getElementById('sHours').addEventListener('change', e => { settings.hours = Math.min(24, Math.max(1, Math.round(+e.target.value || 12))); e.target.value = settings.hours; settings.planPerHour = settings.planShift / settings.hours; saveSettings(); });
   document.getElementById('sDate').addEventListener('change', e => { settings.date = e.target.value; saveSettings(); });
-  document.getElementById('btnResetPlan').onclick = () => { settings.overrides = {}; saveSettings(); };
-  document.getElementById('btnClear').onclick = () => { if(confirm('Clear the data saved in this browser?')){ lsDel(LS.data); data = null; render(); } };
+  document.querySelectorAll('input[data-brand]').forEach(inp => inp.addEventListener('change', e => {
+    const v = e.target.value.trim(); settings.brandPlan[e.target.dataset.brand] = v === '' ? '' : Math.max(0, Math.round(+v)); saveSettings();
+  }));
+  document.getElementById('btnClear').onclick = () => { if(confirm('Clear the data saved in this browser?')){ [LS.data, LS.orders, LS.backlog, LS.sb].forEach(lsDel); data = ordersData = backlogData = null; render(); } };
 
-  const drop = document.getElementById('drop'), file = document.getElementById('file');
-  drop.onclick = () => file.click();
-  file.onchange = () => { if(file.files[0]) handleFile(file.files[0]); file.value = ''; };
-  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+  for(const kind in FILES){
+    const F = FILES[kind]; const drop = document.getElementById(F.drop), file = document.getElementById(F.input);
+    drop.onclick = () => file.click();
+    file.onchange = () => { if(file.files[0]) handleFile(file.files[0], kind); file.value = ''; };
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0], kind); });
+  }
+  const last = (d, el) => { if(d) document.getElementById(el).innerHTML = `Last: <b>${esc(d.fileName)}</b> · loaded ${fmtDT(d.loadedAt)}`; };
+  last(ordersData, 'fileState'); last(backlogData, 'fileState2');
 
   document.getElementById('btnSaveTok').onclick = () => { const v = document.getElementById('tok').value.trim(); if(!v) return; token = v; try{ localStorage.setItem(LS.token, v); }catch(e){} document.getElementById('tok').value = ''; syncTokenUI(); if(data) publish(); };
   document.getElementById('btnDelTok').onclick = () => { token = ''; try{ localStorage.removeItem(LS.token); }catch(e){} syncTokenUI(); };
