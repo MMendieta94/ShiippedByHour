@@ -72,7 +72,10 @@
   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:0}
   .bcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
   .bcards .kpi .v{font-size:24px}
-  label.bp input{width:180px}
+  label.bp input{width:120px}
+  .bpcalc{font-size:11.5px;color:var(--muted);min-height:14px}
+  .bptools{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .bptools button{padding:4px 10px;font-size:12.5px}
   .foot.board{margin-top:10px}
   
   table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -206,9 +209,14 @@
         <label>Start hour<select id="sStart"></select></label>
         <label>Shift hours<input id="sHours" type="number" min="1" max="24" step="1"></label>
         <label>Day<select id="sDate" title="Days found in the report's Shipped column"></select></label>
-        <label class="bp">Fabletics /shift<input id="bpFabletics" type="number" min="0" step="1" data-brand="Fabletics"></label>
-        <label class="bp">Savage /shift<input id="bpSavage" type="number" min="0" step="1" data-brand="Savage"></label>
-        <label class="bp">Super Bigs /shift<input id="bpSuperBigs" type="number" min="0" step="1" data-brand="Super Bigs"></label>
+        <label class="bp">Fabletics %<input id="bpFabletics" type="number" min="0" max="100" step="0.1" data-brand="Fabletics"><span class="bpcalc" data-calc="Fabletics"></span></label>
+        <label class="bp">Savage %<input id="bpSavage" type="number" min="0" max="100" step="0.1" data-brand="Savage"><span class="bpcalc" data-calc="Savage"></span></label>
+        <label class="bp">Super Bigs %<input id="bpSuperBigs" type="number" min="0" max="100" step="0.1" data-brand="Super Bigs"><span class="bpcalc" data-calc="Super Bigs"></span></label>
+        <div class="bptools">
+          <span id="pctTotal" class="bpcalc"></span>
+          <button id="btnUseSug" title="Fill the three % with the backlog mix (pending order lines)">Use suggested %</button>
+          <button id="btnAutoPct" title="Empty the fields: the % follows the backlog automatically">Auto</button>
+        </div>
       </div>
     </div>
     <div id="board"></div>
@@ -510,7 +518,7 @@ const LS = {
   data:'shipHora.data', settings:'shipHora.settings', token:'shipHora.ghToken', cfg:'shipHora.ghCfg',
   orders:'shipHora.orders', backlog:'shipHora.backlog', sb:'shipHora.superBigIds'
 };
-const DEFAULT_SETTINGS = {planShift:200000, planPerHour:200000/12, planVersion:2, startHour:6, hours:12, date:'auto', overrides:{}, brandPlan:{Fabletics:'', Savage:'', 'Super Bigs':''}};
+const DEFAULT_SETTINGS = {planShift:200000, planPerHour:200000/12, planVersion:2, startHour:6, hours:12, date:'auto', overrides:{}, brandPlan:{Fabletics:'', Savage:'', 'Super Bigs':''}, brandPct:{Fabletics:'', Savage:'', 'Super Bigs':''}};
 const DEFAULT_CFG = {repo:'mmendieta94/HEATMAP', branch:'main', path:'data/ship_por_hora.json'};
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -529,13 +537,20 @@ let backlogData = lsGet(LS.backlog, null);  // {fileName, reportTime, loadedAt, 
 function normSettings(x){
   const st = Object.assign({}, DEFAULT_SETTINGS, x || {});
   st.brandPlan = Object.assign({}, DEFAULT_SETTINGS.brandPlan, st.brandPlan || {});
+  st.brandPct = Object.assign({}, DEFAULT_SETTINGS.brandPct, st.brandPct || {});
   st.overrides = {};                    // hourly overrides are no longer used
   if(st.planVersion !== 2){              // older settings were per hour: convert to per shift
     if(x && x.planPerHour && !x.planShift) st.planShift = Math.round(x.planPerHour * (+st.hours || 12));
     for(const b in st.brandPlan) if(st.brandPlan[b] !== '' && st.brandPlan[b] != null) st.brandPlan[b] = Math.round(+st.brandPlan[b] * (+st.hours || 12));
     st.planVersion = 2;
   }
-  st.planPerHour = (+st.planShift || 0) / (+st.hours || 12);   // per hour = goal of the shift / shift hours
+  st.planPerHour = (+st.planShift || 0) / (+st.hours || 12);
+  // units per shift typed per brand (previous version) → % of the plan per shift
+  for(const b in st.brandPlan){
+    const v = st.brandPlan[b];
+    if(v !== '' && v != null && isFinite(+v) && st.planShift > 0 && (st.brandPct[b] === '' || st.brandPct[b] == null)) st.brandPct[b] = Math.round(+v / st.planShift * 1000) / 10;
+    st.brandPlan[b] = '';
+  }   // per hour = goal of the shift / shift hours
   return st;
 }
 
@@ -575,18 +590,19 @@ function backlogShare(brand){
   const p = data.backlog.pending; const t = BRANDS.reduce((s,b)=>s+(p[b]||0),0);
   return t > 0 ? (p[brand]||0)/t : null;
 }
-// Plan for a brand: the typed shift goal, or the shift goal split by the backlog mix. Returns per shift, per hour and %.
-function brandPlan(brand){
-  const H = +settings.hours || 12, v = settings.brandPlan[brand];
-  if(v !== '' && v != null && isFinite(+v)){
-    const shift = Math.max(0, +v);
-    return {shift, value: shift / H, pct: settings.planShift > 0 ? shift / settings.planShift : null, auto: false};
-  }
+// Suggested % for a brand = its share of the backlog (pending order lines); without backlog, its share of what shipped
+function suggestedShare(brand){
   let w = backlogShare(brand);
   if(w == null && data && data.aggB){ const t = BRANDS.map(b => Object.values(data.aggB[b]||{}).reduce((s,a)=>s+a[0],0)); const sum = t.reduce((a,b)=>a+b,0); if(sum > 0) w = t[BRANDS.indexOf(brand)]/sum; }
-  if(w == null) w = 1/BRANDS.length;
+  return w == null ? 1/BRANDS.length : w;
+}
+// Plan for a brand: the % typed by the user (or the suggested %) of the Plan per shift. Returns per shift, per hour and %.
+function brandPlan(brand){
+  const H = +settings.hours || 12, v = settings.brandPct[brand];
+  const typed = v !== '' && v != null && isFinite(+v);
+  const w = typed ? Math.max(0, +v) / 100 : suggestedShare(brand);
   const shift = settings.planShift * w;
-  return {shift, value: shift / H, pct: w, auto: true};
+  return {shift, value: shift / H, pct: w, auto: !typed, suggested: suggestedShare(brand)};
 }
 const fmtPct = x => x == null ? '—' : (x*100).toFixed(1) + '%';
 let token = (()=>{ try{ return localStorage.getItem(LS.token) || ''; }catch(e){ return ''; } })();
@@ -649,7 +665,7 @@ function render(){
     const xb = x.balance < 0 ? 'neg' : 'pos';
     html += `<div class="card brand">
       <div class="bhead"><h2><i class="dot" style="background:${BRAND_COLOR[br]}"></i>${br}</h2>
-        <span class="bstat">Plan <b>${fmt(bp.shift)}</b>/shift · <b>${fmt(bp.value)}</b>/h · ${fmtPct(bp.pct)}${bp.auto ? ' <small>(backlog)</small>' : ''} · Shipped <b>${fmt(x.actualShift)}</b> · <span class="${xb}">${x.balance<0?'▼':'▲'} ${fmtBal(x.balance)}</span></span></div>
+        <span class="bstat">Plan <b>${fmt(bp.shift)}</b>/shift · <b>${fmt(bp.value)}</b>/h · ${fmtPct(bp.pct)}${bp.auto ? ' <small>(suggested)</small>' : ''} · Shipped <b>${fmt(x.actualShift)}</b> · <span class="${xb}">${x.balance<0?'▼':'▲'} ${fmtBal(x.balance)}</span></span></div>
       <div class="bchart">${chartSVG(x, BRAND_COLOR[br])}</div>
       <table><thead><tr><th>Time</th><th>Ship Plan</th><th>Ship Actual</th><th>Ship Balance</th></tr></thead><tbody>`;
     for(const r of x.rows){
@@ -721,10 +737,15 @@ function fillDateSelect(){
 }
 function syncBrandPlanUI(){
   document.querySelectorAll('input[data-brand]').forEach(inp => {
-    const br = inp.dataset.brand; inp.value = settings.brandPlan[br] ?? '';
-    const bpv = brandPlan(br); inp.placeholder = 'auto ' + fmt(bpv.shift) + ' (' + fmtPct(bpv.pct) + ')';
-    inp.title = 'Shift goal for this brand. Leave empty to split the Plan per shift by the backlog mix (% of pending order lines)';
+    const br = inp.dataset.brand; inp.value = settings.brandPct[br] ?? '';
+    const bpv = brandPlan(br); inp.placeholder = 'sug. ' + fmtPct(bpv.suggested);
+    inp.title = '% of the Plan per shift for this brand. Suggested = ' + fmtPct(bpv.suggested) + ' (share of pending order lines in the backlog). Leave empty to use the suggested %.';
+    const c = document.querySelector(`.bpcalc[data-calc="${br}"]`);
+    if(c) c.innerHTML = `${fmt(bpv.shift)}/shift · <b>${fmt(bpv.value)}/h</b>${bpv.auto ? ' · suggested' : ' · sug. ' + fmtPct(bpv.suggested)}`;
   });
+  const tot = BRANDS.reduce((s,b) => s + brandPlan(b).pct, 0);
+  const el = document.getElementById('pctTotal');
+  if(el){ const ok = Math.abs(tot - 1) < 0.0005; el.innerHTML = `Total <b class="${ok ? 'pos' : 'neg'}">${fmtPct(tot)}</b>${ok ? '' : ' · should be 100%'}`; }
 }
 function syncSettingsUI(){
   syncBrandPlanUI();
@@ -780,7 +801,7 @@ function b64utf8(str){ const bytes = new TextEncoder().encode(str); let bin = ''
 const apiUrl = () => `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
 function payload(){
   return Object.assign({}, data, {kind:'ship-por-hora', v:3, publishedAt: Date.now(), fromGitHub: undefined, publishedFrom: undefined,
-          settings: {planShift: settings.planShift, planVersion: 2, planPerHour: settings.planPerHour, startHour: settings.startHour, hours: settings.hours, date: settings.date, brandPlan: settings.brandPlan}});
+          settings: {planShift: settings.planShift, planVersion: 2, planPerHour: settings.planPerHour, startHour: settings.startHour, hours: settings.hours, date: settings.date, brandPct: settings.brandPct}});
 }
 let publishing = false, pubTimer = null;
 async function publish(){
@@ -883,8 +904,14 @@ function saveSettings(){ lsSet(LS.settings, settings); syncBrandPlanUI(); render
   document.getElementById('sHours').addEventListener('change', e => { settings.hours = Math.min(24, Math.max(1, Math.round(+e.target.value || 12))); e.target.value = settings.hours; settings.planPerHour = settings.planShift / settings.hours; saveSettings(); });
   document.getElementById('sDate').addEventListener('change', e => { settings.date = e.target.value; saveSettings(); });
   document.querySelectorAll('input[data-brand]').forEach(inp => inp.addEventListener('change', e => {
-    const v = e.target.value.trim(); settings.brandPlan[e.target.dataset.brand] = v === '' ? '' : Math.max(0, Math.round(+v)); saveSettings();
+    const v = e.target.value.trim(); settings.brandPct[e.target.dataset.brand] = v === '' ? '' : Math.min(100, Math.max(0, Math.round(+v * 10) / 10)); saveSettings();
   }));
+  document.getElementById('btnUseSug').onclick = () => {
+    const vals = BRANDS.map(b => Math.round(suggestedShare(b) * 1000) / 10);
+    vals[0] = Math.round((100 - vals[1] - vals[2]) * 10) / 10;     // make the three add up to 100%
+    BRANDS.forEach((b,i) => settings.brandPct[b] = vals[i]); saveSettings();
+  };
+  document.getElementById('btnAutoPct').onclick = () => { BRANDS.forEach(b => settings.brandPct[b] = ''); saveSettings(); };
   document.getElementById('btnClear').onclick = () => { if(confirm('Clear the data saved in this browser?')){ [LS.data, LS.orders, LS.backlog, LS.sb].forEach(lsDel); data = ordersData = backlogData = null; render(); } };
 
   for(const kind in FILES){
