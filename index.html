@@ -193,6 +193,7 @@
       <input type="file" id="file2" accept=".xlsx" hidden>
       <div class="progress" id="prog2"><div></div></div>
       <div class="foot" id="fileState2"></div>
+      <div class="foot" id="sbState"></div>
       <div class="row" style="margin-top:12px">
         <span class="foot" style="margin:0">Processed data is saved in this browser: to update, just upload the file again.</span>
         <button id="btnClear">Clear saved data</button>
@@ -788,6 +789,9 @@ async function handleFile(f, kind){
         (ordersData ? '' : ' · <span class="err">now upload the OrderDetailsReport</span>');
     }
     if(!saved) st.innerHTML += ' · <span class="err">browser storage is full: it works now but will not be remembered after closing</span>';
+    st.innerHTML += ' · syncing Super Bigs list…';
+    const sync = await syncSB();
+    st.innerHTML = st.innerHTML.replace(' · syncing Super Bigs list…', sync.ok ? '' : ' · <span class="err">could not read the shared Super Bigs list from GitHub</span>');
     derive(); syncBrandPlanUI(); render();
     if(token && data) publish();
     if(data) setTimeout(() => showView('tv'), 1200);
@@ -825,6 +829,64 @@ async function publish(){
   finally{ publishing = false; }
 }
 function schedulePublish(){ if(!token || !data) return; clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1500); }
+
+// ---------- Shared Super Bigs list (GitHub) ----------
+// Every backlog uploaded on any computer adds its Super Bigs order IDs to one shared file on GitHub,
+// so an order that already shipped (and left the backlog) still counts as Super Bigs on every computer.
+const sbPath = () => cfg.path.replace(/\.json$/i, '') + '_superbigs.json';
+const apiUrlFor = path => `https://api.github.com/repos/${cfg.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+function mergeSB(a, b){
+  const out = {}; const today = nowKey(new Date()); const cutoff = addDaysKey(today, -2);
+  for(const src of [a || {}, b || {}]) for(const d in src){
+    if(d < cutoff || !Array.isArray(src[d])) continue;
+    const set = out[d] || (out[d] = new Set()); for(const id of src[d]) set.add(String(id));
+  }
+  const res = {}; for(const d in out) res[d] = [...out[d]]; return res;
+}
+const sbCount = st => { const set = new Set(); for(const d in st || {}) for(const id of st[d]) set.add(id); return set.size; };
+async function fetchRemoteSB(){
+  const t = Date.now();
+  if(token){
+    const h = {Authorization:'Bearer ' + token};
+    try{
+      const meta = await fetch(apiUrlFor(sbPath()) + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + t, {headers:Object.assign({Accept:'application/vnd.github+json'}, h), cache:'no-store'});
+      if(meta.status === 404) return {ids:{}, sha:null, ok:true};
+      if(meta.ok){
+        const sha = (await meta.json()).sha;
+        const raw = await fetch(apiUrlFor(sbPath()) + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + t, {headers:Object.assign({Accept:'application/vnd.github.raw+json'}, h), cache:'no-store'});
+        if(raw.ok) return {ids: (JSON.parse(await raw.text()).ids) || {}, sha, ok:true};
+      }
+    }catch(e){}
+  }
+  const urls = [];
+  const pages = pagesDataUrl(); if(pages) urls.push(pages.replace(/[^/]+$/, '') + sbPath().split('/').pop());
+  urls.push(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/${sbPath()}`);
+  for(const u of urls){
+    try{ const r = await fetch(u + '?t=' + t, {cache:'no-store'}); if(r.ok){ const j = await r.json(); return {ids: j.ids || {}, sha:null, ok:true, readOnly:true}; } }catch(e){}
+  }
+  return {ids:{}, sha:null, ok:false};
+}
+// Merges the shared list into this computer and, with a token, uploads anything this computer has that GitHub lacks.
+async function syncSB(){
+  const local = lsGet(LS.sb, {}); const before = sbCount(local);
+  const remote = await fetchRemoteSB();
+  if(!remote.ok) return {ok:false, count: before};
+  const merged = mergeSB(local, remote.ids);
+  const count = sbCount(merged); lsSet(LS.sb, merged);
+  if(token && !remote.readOnly && count > sbCount(remote.ids)){
+    try{
+      const body = JSON.stringify({message:'Super Bigs IDs', content: b64utf8(JSON.stringify({kind:'ship-por-hora-superbigs', updatedAt: Date.now(), ids: merged})), branch: cfg.branch, sha: remote.sha || undefined});
+      const r = await fetch(apiUrlFor(sbPath()), {method:'PUT', headers:{Authorization:'Bearer ' + token, Accept:'application/vnd.github+json', 'Content-Type':'application/json'}, body});
+      if(!r.ok && (r.status === 409 || r.status === 422)) return syncSB();   // someone else saved first: merge again
+    }catch(e){}
+  }
+  updateSBState(count);
+  return {ok:true, count, gained: count - before};
+}
+function updateSBState(count){
+  const el = document.getElementById('sbState');
+  if(el) el.innerHTML = `Super Bigs orders known (last 3 days, shared by all computers): <b>${fmt(count ?? sbCount(lsGet(LS.sb, {})))}</b>`;
+}
 
 // Where to read the published data from, in order. On GitHub Pages the same site is tried first:
 // it has no request limit (the GitHub API allows only 60 reads/hour per network without a token).
@@ -927,7 +989,7 @@ function saveSettings(){ lsSet(LS.settings, settings); syncBrandPlanUI(); render
 
   document.getElementById('btnSaveTok').onclick = () => { const v = document.getElementById('tok').value.trim(); if(!v) return; token = v; try{ localStorage.setItem(LS.token, v); }catch(e){} document.getElementById('tok').value = ''; syncTokenUI(); if(data) publish(); };
   document.getElementById('btnDelTok').onclick = () => { token = ''; try{ localStorage.removeItem(LS.token); }catch(e){} syncTokenUI(); };
-  document.getElementById('btnPub').onclick = publish;
+  document.getElementById('btnPub').onclick = async () => { await syncSB(); if(ordersData){ derive(); render(); } publish(); };
   document.getElementById('btnRead').onclick = () => readGitHub(true);
   document.getElementById('btnCfgSave').onclick = () => {
     cfg = {repo: document.getElementById('cfgRepo').value.trim() || DEFAULT_CFG.repo, branch: document.getElementById('cfgBranch').value.trim() || 'main', path: document.getElementById('cfgPath').value.trim() || DEFAULT_CFG.path};
@@ -943,6 +1005,10 @@ function saveSettings(){ lsSet(LS.settings, settings); syncBrandPlanUI(); render
   render();
   // La pantalla (o una PC sin datos) lee de GitHub al abrir y cada 10 minutos
   if(document.body.classList.contains('tv') || !data || !token) readGitHub(false);
+  updateSBState();
+  if(!document.body.classList.contains('tv')) syncSB().then(r => {          // pick up Super Bigs found by other computers
+    if(r.ok && r.gained > 0 && ordersData){ derive(); syncBrandPlanUI(); render(); if(token) schedulePublish(); }
+  });
   setInterval(() => { if(document.body.classList.contains('tv') || !token) readGitHub(false); }, 60*1000);   // TV checks for new data every minute
   setInterval(render, 60*1000);   // reloj y minutos de la hora en curso
 })();
